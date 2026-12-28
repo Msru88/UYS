@@ -120,7 +120,7 @@
           <div class="bg-slate-50 rounded-xl border border-slate-200 px-3.5 py-2 flex flex-col justify-center">
             <div class="flex items-center justify-between text-xs text-slate-500">
               <span>항목 입력 현황</span>
-              <span id="inputProgressText" class="font-bold text-indigo-700">0 / 18 항목</span>
+              <span id="inputProgressText" class="font-bold text-indigo-700">0 / 9 항목</span>
             </div>
             <div class="w-full bg-slate-200 rounded-full h-2 mt-1.5 overflow-hidden">
               <div id="inputProgressBar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
@@ -341,7 +341,7 @@
             <h2 class="text-base font-bold text-slate-900">쉼터 통합 공유 자료실 (실시간 저장·축적)</h2>
             <p class="text-xs text-slate-500 mt-1">3개월 재검사 도래 여부와 회차별 진행 현황을 한눈에 확인합니다.</p>
           </div>
-          <div class="flex gap-2">
+          <div class="flex gap-2 flex-wrap">
             <button id="btnExportJson" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">JSON 백업</button>
             <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
               JSON 복원 <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
@@ -369,34 +369,47 @@
     </section>
   </main>
 
-  <!-- 공유 모달 -->
+  <!-- 공유 모달 (자립준비도 스타일 Workspace 연결 강화) -->
   <div id="shareGuideModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">선생님들과 링크 공유 & Firebase 설정</h3>
+        <h3 class="text-base font-bold text-slate-900">선생님들과 링크 공유 &amp; Workspace 연결</h3>
         <button id="btnCloseShareModal" type="button" class="text-slate-400 hover:text-slate-600">✕</button>
       </div>
       <div class="p-5 space-y-4 text-xs text-slate-700 overflow-y-auto">
-        <div>
-          <label class="block font-bold text-slate-800 mb-1">공유 Workspace 코드</label>
-          <div class="flex gap-2">
-            <input id="workspaceCodeInput" type="text" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 font-mono" />
-            <button id="btnApplyWorkspaceCode" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">방 연결</button>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="shareLinkInput" class="font-bold text-slate-800">선생님 공유 링크 (현재 Workspace 반영)</label>
+            <span id="shareLinkStatusBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">웹 링크 준비됨</span>
           </div>
-        </div>
-        <div>
-          <label class="block font-bold text-slate-800 mb-1">공유 링크</label>
           <div class="flex gap-2">
             <input id="shareLinkInput" type="text" readonly class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono" />
-            <button id="btnCopyShareLink" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold">복사</button>
+            <button id="btnCopyShareLink" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">복사</button>
           </div>
         </div>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
-          <div>연결 상태: <strong id="diagConnState">-</strong></div>
-          <div>인증 상태: <strong id="diagAuthState">-</strong></div>
-          <div>문서 수: <strong id="diagDocCounts">0 / 0건</strong></div>
-          <div>경로: <code id="diagCollectionPath">-</code></div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="workspaceCodeInput" class="font-bold text-slate-900">쉼터 공유 Workspace 코드</label>
+            <span id="workspaceActiveBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold">uys-resources</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="workspaceCodeInput" type="text" placeholder="예: uys-resources" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono" />
+            <button id="btnApplyWorkspaceCode" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">방 연결</button>
+          </div>
         </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900">동기화 상태 점검</span>
+            <button id="btnRunSyncCheck" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">지금 다시 점검</button>
+          </div>
+          <div>연결 상태: <strong id="diagConnState">확인 중...</strong> · 인증 상태: <strong id="diagAuthState">미인증</strong></div>
+          <div>마지막 동기화: <strong id="diagLastSync">-</strong> · 현재 방 / 전체 문서: <strong id="diagDocCounts">0 / 0건</strong></div>
+          <div class="break-all">저장 경로: <code id="diagCollectionPath">-</code></div>
+          <p id="diagDetailMessage" class="text-slate-600"></p>
+        </div>
+
         <div>
           <label class="block font-bold text-slate-800 mb-1">Firebase Config (JSON)</label>
           <textarea id="customFirebaseConfigInput" rows="4" class="w-full rounded-xl border border-slate-300 p-2.5 font-mono"></textarea>
@@ -462,8 +475,8 @@
 
     const SHELTER_NAME = "의정부시여자단기청소년쉼터";
     const DEFAULT_WORKSPACE = "uys-resources";
+    const STORAGE_KEY_WS = "uys_risk_workspace_code";
 
-  
     const ROUNDS = [
       { key: "pre", label: "사전검사", short: "사전" },
       { key: "post1", label: "사후 1차 (3개월)", short: "3개월" },
@@ -473,509 +486,348 @@
     ];
 
     const ITEMS = [
-          {
-                    "id": 1,
-                    "cat": "위험요인",
-                    "sub": "개인",
-                    "name": "우울불안",
-                    "q": 10,
-                    "isProtected": false,
-                    "high": [
-                              1.7,
-                              1.3
-                    ],
-                    "mid": [
-                              1.7,
-                              1.1
-                    ]
-          },
-          {
-                    "id": 2,
-                    "cat": "위험요인",
-                    "sub": "",
-                    "name": "충동성",
-                    "q": 5,
-                    "isProtected": false,
-                    "high": [
-                              2.0,
-                              1.5
-                    ],
-                    "mid": [
-                              2.1,
-                              1.4
-                    ]
-          },
-          {
-                    "id": 3,
-                    "cat": "위험요인",
-                    "sub": "",
-                    "name": "반사회성",
-                    "q": 5,
-                    "isProtected": false,
-                    "high": [
-                              1.3,
-                              0.9
-                    ],
-                    "mid": [
-                              1.4,
-                              0.7
-                    ]
-          },
-          {
-                    "id": 4,
-                    "cat": "위험요인",
-                    "sub": "",
-                    "name": "공격성",
-                    "q": 5,
-                    "isProtected": false,
-                    "high": [
-                              1.7,
-                              1.0
-                    ],
-                    "mid": [
-                              1.5,
-                              0.8
-                    ]
-          },
-          {
-                    "id": 5,
-                    "cat": "위험요인",
-                    "sub": "",
-                    "name": "지능주의력문제",
-                    "q": 12,
-                    "isProtected": false,
-                    "high": [
-                              1.5,
-                              1.4
-                    ],
-                    "mid": [
-                              1.7,
-                              0.5
-                    ]
-          },
-          {
-                    "id": 6,
-                    "cat": "위험요인",
-                    "sub": "",
-                    "name": "정신증",
-                    "q": 10,
-                    "isProtected": false,
-                    "high": [
-                              1.2,
-                              0.8
-                    ],
-                    "mid": [
-                              1.2,
-                              0.7
-                    ]
-          },
-          {
-                    "id": 7,
-                    "cat": "위험요인",
-                    "sub": "가정",
-                    "name": "부모학대",
-                    "q": 5,
-                    "isProtected": false,
-                    "high": [
-                              1.4,
-                              0.5
-                    ],
-                    "mid": [
-                              1.5,
-                              0.4
-                    ]
-          },
-          {
-                    "id": 8,
-                    "cat": "위험요인",
-                    "sub": "",
-                    "name": "부모방임",
-                    "q": 4,
-                    "isProtected": false,
-                    "high": [
-                              1.3,
-                              0.2
-                    ],
-                    "mid": [
-                              1.0,
-                              0.2
-                    ]
-          },
-          {
-                    "id": 9,
-                    "cat": "위험요인",
-                    "sub": "",
-                    "name": "가족반사회성",
-                    "q": 5,
-                    "isProtected": false,
-                    "high": [
-                              1.5,
-                              0.3
-                    ],
-                    "mid": [
-                              1.2,
-                              0.1
-                    ]
-          },
-          {
-                    "id": 10,
-                    "cat": "위험요인",
-                    "sub": "또래",
-                    "name": "반사회성또래",
-                    "q": 5,
-                    "isProtected": false,
-                    "high": [
-                              1.63,
-                              0.3
-                    ],
-                    "mid": [
-                              1.4,
-                              0.2
-                    ]
-          },
-          {
-                    "id": 11,
-                    "cat": "위험요인",
-                    "sub": "위험요인 전체",
-                    "name": "위험요인 전체",
-                    "q": 66,
-                    "isProtected": false,
-                    "high": [
-                              1.4,
-                              0.6
-                    ],
-                    "mid": [
-                              1.4,
-                              0.6
-                    ]
-          },
-          {
-                    "id": 12,
-                    "cat": "보호요인",
-                    "sub": "개인",
-                    "name": "긍정적자존감",
-                    "q": 5,
-                    "isProtected": true,
-                    "high": [
-                              1.7,
-                              2.5
-                    ],
-                    "mid": [
-                              1.8,
-                              2.2
-                    ]
-          },
-          {
-                    "id": 13,
-                    "cat": "보호요인",
-                    "sub": "",
-                    "name": "사회적유능성",
-                    "q": 6,
-                    "isProtected": true,
-                    "high": [
-                              2.0,
-                              2.6
-                    ],
-                    "mid": [
-                              2.0,
-                              2.6
-                    ]
-          },
-          {
-                    "id": 14,
-                    "cat": "보호요인",
-                    "sub": "학교",
-                    "name": "학업흥미",
-                    "q": 2,
-                    "isProtected": true,
-                    "high": [
-                              1.4,
-                              1.7
-                    ],
-                    "mid": [
-                              1.1,
-                              1.7
-                    ]
-          },
-          {
-                    "id": 15,
-                    "cat": "보호요인",
-                    "sub": "",
-                    "name": "학교흥미",
-                    "q": 3,
-                    "isProtected": true,
-                    "high": [
-                              1.6,
-                              2.7
-                    ],
-                    "mid": [
-                              1.9,
-                              2.6
-                    ]
-          },
-          {
-                    "id": 16,
-                    "cat": "보호요인",
-                    "sub": "",
-                    "name": "교사지지",
-                    "q": 3,
-                    "isProtected": true,
-                    "high": [
-                              2.2,
-                              2.1
-                    ],
-                    "mid": [
-                              2.0,
-                              2.2
-                    ]
-          },
-          {
-                    "id": 17,
-                    "cat": "보호요인",
-                    "sub": "보호요인전체",
-                    "name": "보호요인전체",
-                    "q": 19,
-                    "isProtected": true,
-                    "high": [
-                              2.1,
-                              2.3
-                    ],
-                    "mid": [
-                              2.1,
-                              2.3
-                    ]
-          },
-          {
-                    "id": 18,
-                    "cat": "위기결과",
-                    "sub": "위기결과요인전체",
-                    "name": "위기결과요인전체",
-                    "q": 16,
-                    "isProtected": false,
-                    "high": [
-                              1.3,
-                              0.3
-                    ],
-                    "mid": [
-                              1.1,
-                              0.3
-                    ]
-          }
-];
+      { id: 1, cat: "위험요인", sub: "개인", name: "우울불안", q: 10, isProtected: false, high: [1.7, 1.3], mid: [1.7, 1.1] },
+      { id: 2, cat: "위험요인", sub: "", name: "충동성", q: 5, isProtected: false, high: [2.0, 1.5], mid: [2.1, 1.4] },
+      { id: 3, cat: "위험요인", sub: "", name: "반사회성", q: 5, isProtected: false, high: [1.3, 0.9], mid: [1.4, 0.7] },
+      { id: 4, cat: "위험요인", sub: "", name: "공격성", q: 5, isProtected: false, high: [1.7, 1.0], mid: [1.5, 0.8] },
+      { id: 5, cat: "위험요인", sub: "", name: "지능주의력문제", q: 12, isProtected: false, high: [1.5, 1.4], mid: [1.7, 0.5] },
+      { id: 6, cat: "위험요인", sub: "", name: "정신증", q: 10, isProtected: false, high: [1.2, 0.8], mid: [1.2, 0.7] },
+      { id: 7, cat: "위험요인", sub: "가정", name: "부모학대", q: 5, isProtected: false, high: [1.4, 0.5], mid: [1.5, 0.4] },
+      { id: 8, cat: "위험요인", sub: "", name: "부모방임", q: 4, isProtected: false, high: [1.3, 0.2], mid: [1.0, 0.2] },
+      { id: 9, cat: "위험요인", sub: "", name: "가족반사회성", q: 5, isProtected: false, high: [1.2, 0.6], mid: [1.2, 0.5] }
+    ];
 
-    let db = null, auth = null, currentUser = null, isCloudConnected = false, unsubscribeSnapshot = null;
+    let appInstance = null, auth = null, db = null, currentUser = null;
+    let isCloudConnected = false, unsubscribeSnapshot = null;
     let runtimeFirebaseConfig = null;
     let workspaceCode = DEFAULT_WORKSPACE;
-    let allSyncedRecords = [];
-    let youthRecords = [];
-    let selectedYouthId = "";
-    let selectedRound = "pre";
-    let quickGroup = "high";
-    let draftTotals = {};
-    let activeTab = "input";
-    let activeGroupFilter = "high";
+    let allRecords = [], scopedRecords = [];
+    let selectedYouthId = "", selectedRound = "pre", quickGroup = "high";
+    let draftTotals = {}, activeTab = "input", activeGroupFilter = "high";
     let radarChart = null, barChart = null, trendChart = null, groupChart = null;
-    let syncDiag = { stateLabel: "확인 중...", authLabel: "미인증" };
+    let lastSyncTime = null, authStatusText = "미인증", connStatusText = "확인 중...", detailMsg = "";
 
-    const getTodayStr = () => new Date().toISOString().slice(0, 10);
-    const normalizeWs = (c) => String(c || DEFAULT_WORKSPACE).trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-") || DEFAULT_WORKSPACE;
-    const diffDays = (a, b) => a && b ? Math.floor((new Date(b) - new Date(a)) / 86400000) : 0;
+    function normalizeWorkspaceCode(code) {
+      const clean = String(code || DEFAULT_WORKSPACE).trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+      return clean || DEFAULT_WORKSPACE;
+    }
+
+    function getInitialWorkspace() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = params.get("ws");
+        if (fromUrl) return normalizeWorkspaceCode(fromUrl);
+        const fromStorage = localStorage.getItem(STORAGE_KEY_WS);
+        if (fromStorage) return normalizeWorkspaceCode(fromStorage);
+      } catch (_) {}
+      return DEFAULT_WORKSPACE;
+    }
+
+    function syncUrlWorkspace(ws) {
+      workspaceCode = normalizeWorkspaceCode(ws);
+      try {
+        localStorage.setItem(STORAGE_KEY_WS, workspaceCode);
+        const url = new URL(window.location.href);
+        url.searchParams.set("ws", workspaceCode);
+        window.history.replaceState({}, "", url.toString());
+      } catch (_) {}
+      updateShareUI();
+    }
+
+    function getCollectionPath() {
+      const cfg = runtimeFirebaseConfig || EMBEDDED_FIREBASE_CONFIG;
+      return `/artifacts/${cfg.projectId || DEFAULT_WORKSPACE}/public/data/risk_assessments`;
+    }
+
+    function updateShareUI() {
+      const ws = normalizeWorkspaceCode(workspaceCode);
+      const href = window.location.href || "";
+      const isWeb = /^https?:\/\//i.test(href) && !href.includes("about:srcdoc");
+      const baseUrl = isWeb ? href.split("?")[0] : "https://msru88.github.io/UYS/";
+      const shareUrl = `${baseUrl}?ws=${encodeURIComponent(ws)}`;
+      const input = document.getElementById("shareLinkInput");
+      const badge = document.getElementById("shareLinkStatusBadge");
+      if (input) input.value = shareUrl;
+      if (badge) badge.textContent = isWeb ? "웹 링크 준비됨" : "GitHub Pages 링크";
+      const wsInput = document.getElementById("workspaceCodeInput");
+      if (wsInput && document.activeElement !== wsInput) wsInput.value = ws;
+      const wsBadge = document.getElementById("workspaceActiveBadge");
+      if (wsBadge) wsBadge.textContent = ws;
+    }
+
+    function updateDiagnostics() {
+      document.getElementById("diagConnState").textContent = connStatusText;
+      document.getElementById("diagAuthState").textContent = authStatusText;
+      document.getElementById("diagLastSync").textContent = lastSyncTime ? new Date(lastSyncTime).toLocaleTimeString("ko-KR") : "-";
+      document.getElementById("diagDocCounts").textContent = `${scopedRecords.length} / ${allRecords.length}건`;
+      document.getElementById("diagCollectionPath").textContent = getCollectionPath();
+      document.getElementById("diagDetailMessage").textContent = detailMsg;
+    }
+
+    function setBadge(state, text) {
+      const badge = document.getElementById("syncStatusBadge");
+      if (state === "ok") {
+        badge.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>${text}`;
+      } else if (state === "saving") {
+        badge.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span>${text}`;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span>${text}`;
+      }
+      updateDiagnostics();
+    }
 
     function showToast(msg, type = "success") {
+      const wrap = document.getElementById("toastContainer");
       const el = document.createElement("div");
-      const cls = type === "error" ? "bg-rose-600" : type === "info" ? "bg-slate-800" : "bg-emerald-600";
-      el.className = `${cls} text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-semibold`;
+      const cls = type === "error" ? "bg-rose-600 text-white" : type === "info" ? "bg-slate-800 text-white" : "bg-emerald-600 text-white";
+      el.className = `${cls} px-4 py-2.5 rounded-xl shadow-lg text-sm font-semibold`;
       el.textContent = msg;
-      document.getElementById("toastContainer").appendChild(el);
+      wrap.appendChild(el);
       setTimeout(() => el.remove(), 2800);
     }
 
-    function updateSyncBadge(status, text) {
-      const b = document.getElementById("syncStatusBadge");
-      if (status === "connected") {
-        b.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer";
-        b.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>${text}`;
-      } else {
-        b.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 cursor-pointer";
-        b.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span>${text}`;
-      }
-      document.getElementById("diagConnState").textContent = syncDiag.stateLabel;
-      document.getElementById("diagAuthState").textContent = syncDiag.authLabel;
-      document.getElementById("diagDocCounts").textContent = `${youthRecords.length} / ${allSyncedRecords.length}건`;
-      document.getElementById("diagCollectionPath").textContent = `shelter_assessments/${workspaceCode}`;
-    }
-
-    function getRefPair(item, groupKey) {
-      return groupKey === "middle" ? item.mid : item.high;
-    }
-
-    function computeRoundMetrics(groupKey, totalsObj) {
-      const avgs = {};
-      let riskSum = 0, riskQ = 0, protSum = 0, protQ = 0, crisisAvg = 0;
-      ITEMS.forEach((it) => {
-        const raw = Number(totalsObj?.[it.id]);
-        const val = Number.isFinite(raw) && raw > 0 ? raw : 0;
-        const avg = val / it.q;
-        avgs[it.id] = Number(avg.toFixed(2));
-        if (it.id === 11) { riskSum = avg; riskQ = 1; }
-        else if (it.id === 17) { protSum = avg; protQ = 1; }
-        else if (it.id === 18) { crisisAvg = avg; }
-      });
-      if (!riskQ) {
-        const rItems = ITEMS.filter((x) => x.cat === "위험요인" && x.id !== 11);
-        riskSum = rItems.reduce((s, x) => s + (avgs[x.id] || 0), 0) / rItems.length;
-      }
-      if (!protQ) {
-        const pItems = ITEMS.filter((x) => x.cat === "보호요인" && x.id !== 17);
-        protSum = pItems.reduce((s, x) => s + (avgs[x.id] || 0), 0) / pItems.length;
-      }
-      return { avgs, riskAll: Number(riskSum.toFixed(2)), protAll: Number(protSum.toFixed(2)), crisisAll: Number(crisisAvg.toFixed(2)) };
-    }
-
-    function renderItemsTable(groupKey) {
-      const tbody = document.getElementById("itemsTableBody");
-      tbody.innerHTML = "";
-      let filled = 0;
-      ITEMS.forEach((it) => {
-        const [shelter, normal] = getRefPair(it, groupKey);
-        const raw = draftTotals[it.id];
-        const hasVal = raw !== undefined && raw !== "" && Number.isFinite(Number(raw));
-        if (hasVal && Number(raw) > 0) filled++;
-        const avg = hasVal ? Number(raw) / it.q : 0;
-        let judgeHtml = `<span class="text-slate-400 text-xs">-</span>`;
-        if (hasVal) {
-          if (it.isProtected) {
-            judgeHtml = avg < shelter ? `<span class="text-rose-600 font-bold text-xs">취약</span>` : `<span class="text-emerald-600 font-bold text-xs">양호</span>`;
-          } else {
-            judgeHtml = avg >= shelter ? `<span class="text-rose-600 font-bold text-xs">쉼터이상</span>` : `<span class="text-emerald-600 font-bold text-xs">양호</span>`;
-          }
+    async function initSync(reinit = false) {
+      if (typeof unsubscribeSnapshot === "function") { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+      const cfg = runtimeFirebaseConfig || EMBEDDED_FIREBASE_CONFIG;
+      try {
+        if (!appInstance || reinit) {
+          appInstance = initializeApp(cfg, reinit ? `uys_custom_${Date.now()}` : "[DEFAULT]");
+          auth = getAuth(appInstance);
+          db = getFirestore(appInstance);
+          currentUser = null;
         }
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td class="py-2 px-3 text-xs font-semibold text-slate-600">${it.cat}</td>
-          <td class="py-2 px-3 font-bold text-slate-900">${it.name}</td>
-          <td class="py-2 px-2 text-center text-slate-500">${it.q}</td>
-          <td class="py-2 px-2 text-center">
-            <input type="number" step="0.1" min="0" data-item-id="${it.id}" value="${hasVal ? raw : ""}"
-              class="quick-score-input w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-semibold" />
-          </td>
-          <td class="py-2 px-2 text-center font-bold text-indigo-700">${avg.toFixed(2)}</td>
-          <td class="py-2 px-2 text-center text-slate-600">${shelter}</td>
-          <td class="py-2 px-2 text-center text-slate-600">${normal}</td>
-          <td class="py-2 px-3 text-center">${judgeHtml}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-      document.getElementById("inputProgressText").textContent = `${filled} / ${ITEMS.length} 항목`;
-      document.getElementById("inputProgressBar").style.width = `${Math.round((filled / ITEMS.length) * 100)}%`;
-
-      tbody.querySelectorAll("input[data-item-id]").forEach((inp) => {
-        inp.addEventListener("input", () => {
-          const id = Number(inp.dataset.itemId);
-          draftTotals[id] = inp.value === "" ? "" : Number(inp.value);
-          renderItemsTable(groupKey);
+        setBadge("saving", "인증 연결 중...");
+        if (!currentUser) {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+          authStatusText = "익명 인증 완료";
+        }
+        const colRef = collection(db, "artifacts", cfg.projectId || DEFAULT_WORKSPACE, "public", "data", "risk_assessments");
+        unsubscribeSnapshot = onSnapshot(colRef, (snap) => {
+          allRecords = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          isCloudConnected = true;
+          lastSyncTime = Date.now();
+          connStatusText = "실시간 연결됨";
+          detailMsg = `Workspace '${workspaceCode}' 자동 동기화 중`;
+          setBadge("ok", `동기화 연결됨 (${workspaceCode})`);
+          applyWorkspaceFilter();
+        }, (err) => {
+          isCloudConnected = false;
+          connStatusText = `권한/연결 오류 (${err?.code || "error"})`;
+          detailMsg = "Firestore 규칙(request.auth != null) 및 익명 인증을 확인하세요.";
+          setBadge("warn", "임시 저장 모드");
+          applyWorkspaceFilter();
         });
-      });
+      } catch (err) {
+        isCloudConnected = false;
+        connStatusText = "초기화 실패";
+        detailMsg = err?.message || "Firebase 설정을 확인하세요.";
+        setBadge("warn", "임시 저장 모드");
+        applyWorkspaceFilter();
+      }
     }
 
-    function applyWorkspaceFilterAndRender() {
-      const ws = normalizeWs(workspaceCode);
-      youthRecords = allSyncedRecords
-        .filter((r) => normalizeWs(r.workspaceCode || DEFAULT_WORKSPACE) === ws)
+    function applyWorkspaceFilter() {
+      const activeWs = normalizeWorkspaceCode(workspaceCode);
+      scopedRecords = allRecords
+        .filter((r) => normalizeWorkspaceCode(r.workspaceCode || DEFAULT_WORKSPACE) === activeWs)
         .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      document.getElementById("repoCountBadge").textContent = youthRecords.length;
-      populateSelects();
+      document.getElementById("repoCountBadge").textContent = scopedRecords.length;
+      populateYouthSelects();
+      renderInputBanner();
+      renderItemsTable();
       renderRepository();
       if (activeTab === "analysis") renderAnalysis();
       if (activeTab === "group") renderGroup();
-      updateSyncBadge(isCloudConnected ? "connected" : "offline", isCloudConnected ? `동기화 연결됨 (${ws})` : "로컬/임시 모드");
+      updateDiagnostics();
     }
 
-    function populateSelects() {
-      const curIn = selectedYouthId;
-      const curAn = document.getElementById("analysisYouthSelect").value || selectedYouthId;
-      const opts = youthRecords.map((y) => `<option value="${y.id}">[${y.group === "middle" ? "중학생" : "고등이상"}] ${y.name} (${y.entryDate || "-"})</option>`).join("");
-      document.getElementById("inputYouthSelect").innerHTML = `<option value="">✨ 새 대상자 바로 입력 (${youthRecords.length}명)</option>` + opts;
-      document.getElementById("analysisYouthSelect").innerHTML = `<option value="">-- 대상자 선택 --</option>` + opts;
-      if (youthRecords.some((y) => y.id === curIn)) document.getElementById("inputYouthSelect").value = curIn;
-      if (youthRecords.some((y) => y.id === curAn)) document.getElementById("analysisYouthSelect").value = curAn;
+    function populateYouthSelects() {
+      const s1 = document.getElementById("inputYouthSelect");
+      const s2 = document.getElementById("analysisYouthSelect");
+      const prev1 = selectedYouthId;
+      const prev2 = s2.value || selectedYouthId;
+      s1.innerHTML = `<option value="">✨ 새 대상자 바로 입력 (등록 ${scopedRecords.length}명)</option>`;
+      s2.innerHTML = `<option value="">-- 대상자 선택 (${scopedRecords.length}명) --</option>`;
+      scopedRecords.forEach((y) => {
+        const label = `[${y.group === "middle" ? "중학생" : "고등이상"}] ${y.name}`;
+        s1.add(new Option(label, y.id));
+        s2.add(new Option(label, y.id));
+      });
+      s1.value = scopedRecords.some((y) => y.id === prev1) ? prev1 : "";
+      s2.value = scopedRecords.some((y) => y.id === prev2) ? prev2 : "";
     }
 
-    function loadForm() {
-      const y = youthRecords.find((r) => r.id === selectedYouthId);
-      if (!y) {
-        document.getElementById("quickNewYouthFields").classList.remove("hidden");
-        document.getElementById("selectedYouthBanner").classList.add("hidden");
-        document.getElementById("btnDeleteCurrentYouth").classList.add("hidden");
-        renderItemsTable(quickGroup);
+    function getBenchmark(item, group) {
+      return group === "middle" ? item.mid : item.high;
+    }
+
+    function judgeItem(item, avg, group) {
+      if (avg === null || Number.isNaN(avg)) return { text: "-", cls: "text-slate-400" };
+      const [shelterRef] = getBenchmark(item, group);
+      if (item.isProtected) {
+        return avg < shelterRef ? { text: "취약", cls: "text-amber-700 bg-amber-50 px-2 py-0.5 rounded font-bold" }
+          : { text: "양호", cls: "text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-bold" };
+      }
+      return avg >= shelterRef ? { text: "주의", cls: "text-rose-700 bg-rose-50 px-2 py-0.5 rounded font-bold" }
+        : { text: "안정", cls: "text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-bold" };
+    }
+
+    function renderInputBanner() {
+      const youth = scopedRecords.find((y) => y.id === selectedYouthId);
+      const qFields = document.getElementById("quickNewYouthFields");
+      const banner = document.getElementById("selectedYouthBanner");
+      const delBtn = document.getElementById("btnDeleteCurrentYouth");
+      if (!youth) {
+        qFields.classList.remove("hidden");
+        banner.classList.add("hidden");
+        delBtn.classList.add("hidden");
         return;
       }
-      document.getElementById("quickNewYouthFields").classList.add("hidden");
-      document.getElementById("selectedYouthBanner").classList.remove("hidden");
-      document.getElementById("btnDeleteCurrentYouth").classList.remove("hidden");
-      document.getElementById("bannerGroupBadge").textContent = y.group === "middle" ? "중학생" : "고등학생 이상";
-      document.getElementById("bannerYouthName").textContent = y.name;
-      document.getElementById("bannerYouthMeta").textContent = `입소일: ${y.entryDate || "-"} | 담당: ${y.teacherName || "-"}`;
-      const roundObj = y.assessments?.[selectedRound];
-      draftTotals = { ...(roundObj?.totals || {}) };
-      document.getElementById("inputAssessDate").value = roundObj?.date || getTodayStr();
-      renderItemsTable(y.group);
+      qFields.classList.add("hidden");
+      banner.classList.remove("hidden");
+      delBtn.classList.remove("hidden");
+      document.getElementById("bannerGroupBadge").textContent = youth.group === "middle" ? "중학생" : "고등학생 이상";
+      document.getElementById("bannerYouthName").textContent = youth.name;
+      document.getElementById("bannerYouthMeta").textContent = `입소일: ${youth.entryDate || "-"} | 담당: ${youth.teacherName || "-"} | 방: ${workspaceCode}`;
     }
 
-    async function persistRecord(rec) {
-      rec.workspaceCode = normalizeWs(rec.workspaceCode || workspaceCode);
-      rec.updatedAt = Date.now();
-      rec.lastEditedBy = document.getElementById("globalTeacherName").value.trim() || rec.teacherName || "담당 선생님";
+    function renderItemsTable() {
+      const youth = scopedRecords.find((y) => y.id === selectedYouthId);
+      const group = youth ? youth.group : quickGroup;
+      const tbody = document.getElementById("itemsTableBody");
+      tbody.innerHTML = "";
+      let filled = 0;
+
+      ITEMS.forEach((item) => {
+        const raw = draftTotals[item.id];
+        const total = raw === "" || raw === undefined || raw === null ? null : Number(raw);
+        if (total !== null && !Number.isNaN(total)) filled++;
+        const avg = total !== null ? total / item.q : null;
+        const [shelterRef, generalRef] = getBenchmark(item, group);
+        const j = judgeItem(item, avg, group);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-xs font-semibold text-slate-600">${item.cat}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-800">${item.name}</td>
+          <td class="py-2.5 px-2 text-center text-slate-500">${item.q}</td>
+          <td class="py-2.5 px-2 text-center">
+            <input type="number" min="0" step="1" data-item-id="${item.id}" value="${total ?? ""}"
+              class="quick-score-input w-20 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold text-indigo-700" />
+          </td>
+          <td class="py-2.5 px-2 text-center font-bold text-slate-900">${avg !== null ? avg.toFixed(2) : "-"}</td>
+          <td class="py-2.5 px-2 text-center text-xs text-slate-600">${shelterRef.toFixed(1)}</td>
+          <td class="py-2.5 px-2 text-center text-xs text-slate-400">${generalRef.toFixed(1)}</td>
+          <td class="py-2.5 px-3 text-center text-xs"><span class="${j.cls}">${j.text}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("inputProgressText").textContent = `${filled} / ${ITEMS.length} 항목`;
+      document.getElementById("inputProgressBar").style.width = `${Math.round((filled / ITEMS.length) * 100)}%`;
+    }
+
+    function getRetestBadge(entryDate) {
+      if (!entryDate) return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-xs">입소일 미기재</span>`;
+      const days = Math.floor((Date.now() - new Date(entryDate).getTime()) / 86400000);
+      if (days >= 90) return `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">재검사 도래 (${days}일)</span>`;
+      return `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-xs font-semibold">경과 ${days}일</span>`;
+    }
+
+    function renderRepository() {
+      const tbody = document.getElementById("repoTableBody");
+      const empty = document.getElementById("repoEmptyMessage");
+      tbody.innerHTML = "";
+      if (!scopedRecords.length) { empty.classList.remove("hidden"); return; }
+      empty.classList.add("hidden");
+
+      scopedRecords.forEach((y) => {
+        const roundsHtml = ROUNDS.map((r) => {
+          const has = y.assessments?.[r.key] && Object.keys(y.assessments[r.key].totals || {}).length > 0;
+          return `<span class="px-2 py-0.5 rounded text-[11px] font-semibold ${has ? "bg-indigo-50 text-indigo-700 border border-indigo-200" : "bg-slate-100 text-slate-400"}">${r.short}</span>`;
+        }).join(" ");
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-3 px-3"><div class="font-bold text-slate-900">${y.name}</div><div class="text-xs text-slate-500">${y.group === "middle" ? "중학생" : "고등학생 이상"}</div></td>
+          <td class="py-3 px-3 text-xs text-slate-600"><div>입소: ${y.entryDate || "-"}</div><div>담당: ${y.teacherName || "-"}</div></td>
+          <td class="py-3 px-3">${getRetestBadge(y.entryDate)}</td>
+          <td class="py-3 px-3"><div class="flex flex-wrap gap-1">${roundsHtml}</div></td>
+          <td class="py-3 px-3 text-center space-x-1">
+            <button data-act="edit" data-id="${y.id}" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">입력</button>
+            <button data-act="analyze" data-id="${y.id}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">분석</button>
+            <button data-act="del" data-id="${y.id}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">삭제</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function saveRecord(record) {
+      record.workspaceCode = normalizeWorkspaceCode(record.workspaceCode || workspaceCode);
+      record.shelter = SHELTER_NAME;
+      record.updatedAt = Date.now();
+      record.lastEditedBy = document.getElementById("globalTeacherName").value.trim() || record.teacherName || "담당 선생님";
+
       if (isCloudConnected && currentUser && db) {
-        try {
-          await setDoc(doc(db, "artifacts", "uijeongbu-shelter-app", "public", "data", "shelter_assessments", rec.id), rec);
-        } catch (e) {
-          showToast("Firestore 저장 실패: " + e.message, "error");
-        }
+        const cfg = runtimeFirebaseConfig || EMBEDDED_FIREBASE_CONFIG;
+        setBadge("saving", "저장 중...");
+        await setDoc(doc(db, "artifacts", cfg.projectId || DEFAULT_WORKSPACE, "public", "data", "risk_assessments", record.id), record);
+        setBadge("ok", `동기화 연결됨 (${workspaceCode})`);
+      } else {
+        const idx = allRecords.findIndex((r) => r.id === record.id);
+        if (idx >= 0) allRecords[idx] = record; else allRecords.unshift(record);
+        applyWorkspaceFilter();
       }
-      const idx = allSyncedRecords.findIndex((x) => x.id === rec.id);
-      if (idx >= 0) allSyncedRecords[idx] = rec; else allSyncedRecords.unshift(rec);
-      applyWorkspaceFilterAndRender();
+      return true;
     }
 
-    async function saveCurrent(goAnalysis = false) {
-      const dateStr = document.getElementById("inputAssessDate").value || getTodayStr();
-      let y = youthRecords.find((r) => r.id === selectedYouthId);
-      if (!y) {
+    async function saveAssessment(goAnalysis = false) {
+      const date = document.getElementById("inputAssessDate").value || new Date().toISOString().slice(0, 10);
+      let youth = scopedRecords.find((y) => y.id === selectedYouthId);
+      if (!youth) {
         const name = document.getElementById("quickYouthName").value.trim();
         if (!name) { showToast("새 대상자 성명을 입력해 주세요.", "error"); return; }
-        y = {
-          id: `youth_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          shelter: SHELTER_NAME,
-          workspaceCode: normalizeWs(workspaceCode),
+        youth = {
+          id: `risk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           name,
           group: document.getElementById("quickYouthGroup").value,
-          entryDate: document.getElementById("quickEntryDate").value || getTodayStr(),
+          entryDate: document.getElementById("quickEntryDate").value || date,
           teacherName: document.getElementById("globalTeacherName").value.trim(),
-          assessments: { [selectedRound]: { date: dateStr, totals: { ...draftTotals } } },
+          workspaceCode,
+          assessments: {},
           opinion: "",
-          updatedAt: Date.now()
+          createdAt: Date.now()
         };
-        selectedYouthId = y.id;
-        document.getElementById("quickYouthName").value = "";
-      } else {
-        y = JSON.parse(JSON.stringify(y));
-        y.assessments = y.assessments || {};
-        y.assessments[selectedRound] = { date: dateStr, totals: { ...draftTotals } };
+        selectedYouthId = youth.id;
       }
-      await persistRecord(y);
-      loadForm();
-      showToast(`${y.name}님 저장 완료`);
+      youth.assessments = youth.assessments || {};
+      youth.assessments[selectedRound] = { date, totals: { ...draftTotals }, savedAt: Date.now() };
+      await saveRecord(youth);
+      showToast(`${youth.name} 저장·동기화 완료`);
       if (goAnalysis) {
-        document.getElementById("analysisYouthSelect").value = y.id;
+        document.getElementById("analysisYouthSelect").value = youth.id;
         switchTab("analysis");
       }
     }
 
+    function calcRoundAvgs(group, totals) {
+      const map = {};
+      ITEMS.forEach((it) => {
+        const v = totals?.[it.id];
+        map[it.id] = v !== undefined && v !== null && v !== "" ? Number(v) / it.q : null;
+      });
+      return map;
+    }
+
     function renderAnalysis() {
       const id = document.getElementById("analysisYouthSelect").value;
-      const y = youthRecords.find((r) => r.id === id);
-      if (!y) {
+      const youth = scopedRecords.find((y) => y.id === id);
+      if (!youth) {
         document.getElementById("analysisEmptyState").classList.remove("hidden");
         document.getElementById("analysisReportArea").classList.add("hidden");
         return;
@@ -985,296 +837,314 @@
 
       const baseKey = document.getElementById("analysisBaseRound").value;
       const compKey = document.getElementById("analysisCompareRound").value;
-      const baseObj = y.assessments?.[baseKey];
-      const compObj = y.assessments?.[compKey];
-      const baseM = baseObj ? computeRoundMetrics(y.group, baseObj.totals) : null;
-      const compM = compObj ? computeRoundMetrics(y.group, compObj.totals) : null;
+      const baseAvgs = calcRoundAvgs(youth.group, youth.assessments?.[baseKey]?.totals);
+      const compAvgs = calcRoundAvgs(youth.group, youth.assessments?.[compKey]?.totals);
 
-      document.getElementById("repGroupBadge").textContent = y.group === "middle" ? "중학생 기준" : "고등학생 이상 기준";
-      document.getElementById("repYouthName").textContent = y.name;
-      document.getElementById("repEntryDate").textContent = `입소일: ${y.entryDate || "-"}`;
-      document.getElementById("repTeacher").textContent = `담당자: ${y.teacherName || "-"}`;
-
-      const dates = ROUNDS.map((r) => y.assessments?.[r.key]?.date).filter(Boolean);
-      const lastDate = dates.sort().pop();
-      const elapsed = lastDate ? diffDays(lastDate, getTodayStr()) : 0;
-      document.getElementById("repRetestStatus").textContent = lastDate
-        ? (elapsed >= 90 ? `3개월 재검사 도래 (${elapsed}일 경과)` : `다음 재검사까지 ${90 - elapsed}일`)
-        : "기록 없음";
-
-      const keyItems = ITEMS.filter((it) => [1, 2, 3, 4, 5, 7, 8, 12, 16].includes(it.id));
-      const labels = keyItems.map((x) => x.name);
-      const ds = [];
-      if (baseM) ds.push({ label: "사전 평균", data: keyItems.map((x) => baseM.avgs[x.id] || 0), borderColor: "#64748b", backgroundColor: "rgba(100,116,139,0.25)" });
-      if (compM && baseKey !== compKey) ds.push({ label: "사후 평균", data: keyItems.map((x) => compM.avgs[x.id] || 0), borderColor: "#4f46e5", backgroundColor: "rgba(79,70,229,0.25)" });
-      ds.push({ label: "쉼터 기준", data: keyItems.map((x) => getRefPair(x, y.group)[0]), borderColor: "#e11d48", backgroundColor: "rgba(225,29,72,0.12)" });
-
-      if (radarChart) radarChart.destroy();
-      radarChart = new Chart(document.getElementById("radarChartCanvas"), { type: "radar", data: { labels, datasets: ds }, options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 4 } } } });
-
-      if (barChart) barChart.destroy();
-      barChart = new Chart(document.getElementById("barChartCanvas"), { type: "bar", data: { labels, datasets: ds }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 4 } } } });
-
-      const trendPoints = ROUNDS.map((r) => y.assessments?.[r.key] ? { label: `${r.short} (${y.assessments[r.key].date || ""})`, m: computeRoundMetrics(y.group, y.assessments[r.key].totals) } : null).filter(Boolean);
-      const trendCard = document.getElementById("trendChartCard");
-      if (trendPoints.length >= 2) {
-        trendCard.classList.remove("hidden");
-        if (trendChart) trendChart.destroy();
-        trendChart = new Chart(document.getElementById("trendChartCanvas"), {
-          type: "line",
-          data: {
-            labels: trendPoints.map((p) => p.label),
-            datasets: [
-              { label: "위험요인 전체 평균", data: trendPoints.map((p) => p.m.riskAll), borderColor: "#e11d48", tension: 0.25 },
-              { label: "보호요인 전체 평균", data: trendPoints.map((p) => p.m.protAll), borderColor: "#059669", tension: 0.25 },
-              { label: "위기결과 평균", data: trendPoints.map((p) => p.m.crisisAll), borderColor: "#4f46e5", tension: 0.25 }
-            ]
-          },
-          options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 4 } } }
-        });
-      } else {
-        trendCard.classList.add("hidden");
-      }
+      document.getElementById("repGroupBadge").textContent = youth.group === "middle" ? "중학생" : "고등학생 이상";
+      document.getElementById("repYouthName").textContent = youth.name;
+      document.getElementById("repEntryDate").textContent = `입소일: ${youth.entryDate || "-"}`;
+      document.getElementById("repTeacher").textContent = `담당자: ${youth.teacherName || "-"}`;
+      document.getElementById("repRetestStatus").textContent = getRetestBadge(youth.entryDate).replace(/<[^>]+>/g, "");
 
       const tbody = document.getElementById("domainCompareTableBody");
       tbody.innerHTML = "";
       ITEMS.forEach((it) => {
-        const b = baseM?.avgs[it.id];
-        const c = compM?.avgs[it.id];
-        const diff = (b !== undefined && c !== undefined && baseKey !== compKey) ? Number((c - b).toFixed(2)) : null;
-        const [sh, nm] = getRefPair(it, y.group);
+        const b = baseAvgs[it.id], c = compAvgs[it.id];
+        const diff = b !== null && c !== null && baseKey !== compKey ? c - b : null;
+        const [sRef, gRef] = getBenchmark(it, youth.group);
         tbody.innerHTML += `
           <tr>
-            <td class="py-2 px-3 font-bold">${it.name}</td>
-            <td class="py-2 px-2 text-center">${it.q}</td>
-            <td class="py-2 px-3 text-center">${b !== undefined ? b.toFixed(2) : "-"}</td>
-            <td class="py-2 px-3 text-center font-semibold text-indigo-700">${c !== undefined ? c.toFixed(2) : "-"}</td>
-            <td class="py-2 px-3 text-center font-bold ${diff === null ? "text-slate-400" : diff >= 0 ? "text-emerald-600" : "text-rose-600"}">${diff === null ? "-" : (diff > 0 ? "+" : "") + diff.toFixed(2)}</td>
-            <td class="py-2 px-2 text-center text-xs text-slate-600">${sh} / ${nm}</td>
+            <td class="py-2 px-3 font-semibold">${it.name}</td>
+            <td class="py-2 px-2 text-center text-slate-500">${it.q}</td>
+            <td class="py-2 px-3 text-center">${b !== null ? b.toFixed(2) : "-"}</td>
+            <td class="py-2 px-3 text-center font-bold text-indigo-700">${c !== null ? c.toFixed(2) : "-"}</td>
+            <td class="py-2 px-3 text-center font-bold ${diff === null ? "text-slate-400" : diff > 0 ? "text-emerald-600" : "text-rose-600"}">${diff !== null ? (diff > 0 ? "+" : "") + diff.toFixed(2) : "-"}</td>
+            <td class="py-2 px-2 text-center text-xs text-slate-500">${sRef.toFixed(1)} / ${gRef.toFixed(1)}</td>
           </tr>`;
       });
 
-      document.getElementById("opinionTextarea").value = y.opinion || "";
-      document.getElementById("opinionPrintBox").textContent = y.opinion || "작성된 소견이 없습니다.";
-    }
+      const labels = ITEMS.map((i) => i.name);
+      if (radarChart) radarChart.destroy();
+      radarChart = new Chart(document.getElementById("radarChartCanvas"), {
+        type: "radar",
+        data: {
+          labels,
+          datasets: [
+            { label: "사전", data: ITEMS.map((i) => baseAvgs[i.id] ?? 0), borderColor: "#94a3b8", fill: false },
+            { label: "사후", data: ITEMS.map((i) => compAvgs[i.id] ?? 0), borderColor: "#4f46e5", fill: false }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
 
-    function renderGroup() {
-      const members = youthRecords.filter((y) => y.group === activeGroupFilter);
-      const metricsList = members.map((y) => {
-        const keys = ["post4", "post3", "post2", "post1", "pre"];
-        const found = keys.map((k) => y.assessments?.[k]).find(Boolean);
-        return found ? computeRoundMetrics(activeGroupFilter, found.totals) : null;
-      }).filter(Boolean);
-
-      const dueCount = members.filter((y) => {
-        const dates = ROUNDS.map((r) => y.assessments?.[r.key]?.date).filter(Boolean).sort();
-        return dates.length && diffDays(dates[dates.length - 1], getTodayStr()) >= 90;
-      }).length;
-
-      document.getElementById("grpTotalCount").textContent = `${members.length}명 (재검사 도래 ${dueCount}명)`;
-      const avgField = (f) => metricsList.length ? (metricsList.reduce((s, m) => s + m[f], 0) / metricsList.length).toFixed(2) : "-";
-      document.getElementById("grpRiskAvg").textContent = avgField("riskAll");
-      document.getElementById("grpProtAvg").textContent = avgField("protAll");
-
-      const labels = ITEMS.map((x) => x.name);
-      const avgItem = (id) => metricsList.length ? Number((metricsList.reduce((s, m) => s + (m.avgs[id] || 0), 0) / metricsList.length).toFixed(2)) : 0;
-      if (groupChart) groupChart.destroy();
-      groupChart = new Chart(document.getElementById("groupCompareChartCanvas"), {
+      if (barChart) barChart.destroy();
+      barChart = new Chart(document.getElementById("barChartCanvas"), {
         type: "bar",
         data: {
           labels,
           datasets: [
-            { label: "집단 평균치", data: ITEMS.map((x) => avgItem(x.id)), backgroundColor: "#4f46e5" },
-            { label: `${activeGroupFilter === "middle" ? "중학" : "고등"} 쉼터 기준`, data: ITEMS.map((x) => getRefPair(x, activeGroupFilter)[0]), backgroundColor: "#f43f5e" },
-            { label: `${activeGroupFilter === "middle" ? "중학" : "고등"} 일반 기준`, data: ITEMS.map((x) => getRefPair(x, activeGroupFilter)[1]), backgroundColor: "#10b981" }
+            { label: "사전 평균", data: ITEMS.map((i) => baseAvgs[i.id] ?? 0), backgroundColor: "#cbd5e1" },
+            { label: "사후 평균", data: ITEMS.map((i) => compAvgs[i.id] ?? 0), backgroundColor: "#4f46e5" }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 4 } } }
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      const opinionEl = document.getElementById("opinionTextarea");
+      opinionEl.value = youth.opinion || "";
+      document.getElementById("opinionPrintBox").textContent = youth.opinion || "";
+    }
+
+    function renderGroup() {
+      const members = scopedRecords.filter((y) => y.group === activeGroupFilter);
+      const dueCount = members.filter((y) => y.entryDate && (Date.now() - new Date(y.entryDate).getTime()) >= 90 * 86400000).length;
+      document.getElementById("grpTotalCount").textContent = `${members.length}명 / 재검사 ${dueCount}명`;
+
+      const avgsByItem = ITEMS.map((it) => {
+        const vals = [];
+        members.forEach((y) => {
+          const latest = y.assessments?.post4 || y.assessments?.post3 || y.assessments?.post2 || y.assessments?.post1 || y.assessments?.pre;
+          const t = latest?.totals?.[it.id];
+          if (t !== undefined && t !== null && t !== "") vals.push(Number(t) / it.q);
+        });
+        return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+      });
+
+      const riskVals = ITEMS.map((it, idx) => (!it.isProtected ? avgsByItem[idx] : null)).filter((v) => v !== null);
+      const protVals = ITEMS.map((it, idx) => (it.isProtected ? avgsByItem[idx] : null)).filter((v) => v !== null);
+      document.getElementById("grpRiskAvg").textContent = riskVals.length ? (riskVals.reduce((a, b) => a + b, 0) / riskVals.length).toFixed(2) : "-";
+      document.getElementById("grpProtAvg").textContent = protVals.length ? (protVals.reduce((a, b) => a + b, 0) / protVals.length).toFixed(2) : "-";
+
+      if (groupChart) groupChart.destroy();
+      groupChart = new Chart(document.getElementById("groupCompareChartCanvas"), {
+        type: "bar",
+        data: {
+          labels: ITEMS.map((i) => i.name),
+          datasets: [
+            { label: "집단 평균", data: avgsByItem, backgroundColor: "#4f46e5" },
+            { label: "쉼터 기준", data: ITEMS.map((i) => getBenchmark(i, activeGroupFilter)[0]), backgroundColor: "#f59e0b" }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
       });
     }
 
-    function renderRepository() {
-      const tbody = document.getElementById("repoTableBody");
-      const empty = document.getElementById("repoEmptyMessage");
-      tbody.innerHTML = "";
-      if (!youthRecords.length) { empty.classList.remove("hidden"); return; }
-      empty.classList.add("hidden");
-
-      youthRecords.forEach((y) => {
-        const dates = ROUNDS.map((r) => y.assessments?.[r.key]?.date).filter(Boolean).sort();
-        const elapsed = dates.length ? diffDays(dates[dates.length - 1], getTodayStr()) : null;
-        const statusBadge = elapsed === null ? `<span class="text-slate-400 text-xs">미실시</span>`
-          : elapsed >= 90 ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">재검사 도래 (${elapsed}일)</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">다음까지 ${90 - elapsed}일</span>`;
-        const roundCount = ROUNDS.filter((r) => y.assessments?.[r.key]).length;
-
-        tbody.innerHTML += `
-          <tr>
-            <td class="py-3 px-3"><div class="font-bold">${y.name}</div><div class="text-xs text-slate-500">${y.group === "middle" ? "중학생" : "고등학생 이상"}</div></td>
-            <td class="py-3 px-3 text-xs text-slate-600">${y.entryDate || "-"} / ${y.teacherName || "-"}</td>
-            <td class="py-3 px-3">${statusBadge}</td>
-            <td class="py-3 px-3 text-xs font-semibold">${roundCount}회차 기록</td>
-            <td class="py-3 px-3 text-center space-x-1">
-              <button data-act="edit" data-id="${y.id}" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">입력</button>
-              <button data-act="analyze" data-id="${y.id}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">분석</button>
-              <button data-act="del" data-id="${y.id}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold">삭제</button>
-            </td>
-          </tr>`;
-      });
-    }
-
-    function switchTab(name) {
-      activeTab = name;
+    function switchTab(tab) {
+      activeTab = tab;
       document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
-      document.getElementById(`tab-${name}`).classList.remove("hidden");
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
       document.querySelectorAll(".tab-btn").forEach((b) => {
-        const active = b.dataset.tab === name;
+        const active = b.dataset.tab === tab;
         b.className = active
           ? "tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 bg-indigo-50/50 transition flex items-center gap-1.5"
-          : "tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5";
+          : "tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition flex items-center gap-1.5";
       });
-      if (name === "analysis") renderAnalysis();
-      if (name === "group") renderGroup();
-      if (name === "repository") renderRepository();
+      if (tab === "analysis") renderAnalysis();
+      if (tab === "group") renderGroup();
+      if (tab === "repository") renderRepository();
     }
 
-    async function initSync(reinit = false) {
-      if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
-      const cfg = runtimeFirebaseConfig || EMBEDDED_FIREBASE_CONFIG;
-      try {
-        const app = reinit ? initializeApp(cfg, `app_${Date.now()}`) : initializeApp(cfg);
-        auth = getAuth(app);
-        db = getFirestore(app);
-        const cred = await signInAnonymously(auth);
-        currentUser = cred.user;
-        syncDiag.authLabel = "익명 인증 완료";
-        const colRef = collection(db, "artifacts", "uijeongbu-shelter-app", "public", "data", "shelter_assessments");
-        unsubscribeSnapshot = onSnapshot(colRef, (snap) => {
-          allSyncedRecords = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          isCloudConnected = true;
-          syncDiag.stateLabel = "실시간 연결됨";
-          applyWorkspaceFilterAndRender();
-        }, (err) => {
-          isCloudConnected = false;
-          syncDiag.stateLabel = `권한/연결 대기 (${err.code})`;
-          applyWorkspaceFilterAndRender();
-        });
-      } catch (e) {
-        isCloudConnected = false;
-        syncDiag.stateLabel = "임시 모드";
-        applyWorkspaceFilterAndRender();
-      }
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      const wsParam = new URLSearchParams(window.location.search).get("ws");
-      if (wsParam) workspaceCode = normalizeWs(wsParam);
-      document.getElementById("inputAssessDate").value = getTodayStr();
-      document.getElementById("quickEntryDate").value = getTodayStr();
-      document.getElementById("workspaceCodeInput").value = workspaceCode;
-      document.getElementById("customFirebaseConfigInput").value = JSON.stringify(EMBEDDED_FIREBASE_CONFIG, null, 2);
-
+    function bindEvents() {
       document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-      document.getElementById("quickYouthGroup").addEventListener("change", (e) => { quickGroup = e.target.value; draftTotals = {}; renderItemsTable(quickGroup); });
-      document.getElementById("inputYouthSelect").addEventListener("change", (e) => { selectedYouthId = e.target.value; if (!selectedYouthId) draftTotals = {}; loadForm(); });
-      document.getElementById("inputRoundSelect").addEventListener("change", (e) => { selectedRound = e.target.value; loadForm(); });
-      document.getElementById("btnNewYouth").addEventListener("click", () => { selectedYouthId = ""; selectedRound = "pre"; draftTotals = {}; document.getElementById("inputYouthSelect").value = ""; loadForm(); });
-      document.getElementById("btnSaveAssessment").addEventListener("click", () => saveCurrent(false));
-      document.getElementById("btnSaveAssessmentBottom").addEventListener("click", () => saveCurrent(false));
-      document.getElementById("btnGoToAnalysis").addEventListener("click", () => saveCurrent(true));
-      document.getElementById("btnDeleteCurrentYouth").addEventListener("click", async () => { if (!selectedYouthId) return; if (isCloudConnected) await deleteDoc(doc(db, "artifacts", "uijeongbu-shelter-app", "public", "data", "shelter_assessments", selectedYouthId)); allSyncedRecords = allSyncedRecords.filter((r) => r.id !== selectedYouthId); selectedYouthId = ""; draftTotals = {}; applyWorkspaceFilterAndRender(); loadForm(); });
+
+      document.getElementById("itemsTableBody").addEventListener("input", (e) => {
+        const inp = e.target.closest("input[data-item-id]");
+        if (!inp) return;
+        draftTotals[Number(inp.dataset.itemId)] = inp.value === "" ? "" : Number(inp.value);
+        renderItemsTable();
+      });
+
+      document.getElementById("inputYouthSelect").addEventListener("change", (e) => {
+        selectedYouthId = e.target.value;
+        const y = scopedRecords.find((r) => r.id === selectedYouthId);
+        draftTotals = { ...(y?.assessments?.[selectedRound]?.totals || {}) };
+        renderInputBanner();
+        renderItemsTable();
+      });
+
+      document.getElementById("inputRoundSelect").addEventListener("change", (e) => {
+        selectedRound = e.target.value;
+        const y = scopedRecords.find((r) => r.id === selectedYouthId);
+        draftTotals = { ...(y?.assessments?.[selectedRound]?.totals || {}) };
+        renderItemsTable();
+      });
+
+      document.getElementById("quickYouthGroup").addEventListener("change", (e) => { quickGroup = e.target.value; renderItemsTable(); });
+      document.getElementById("btnNewYouth").addEventListener("click", () => { selectedYouthId = ""; draftTotals = {}; renderInputBanner(); renderItemsTable(); });
+      document.getElementById("btnSaveAssessment").addEventListener("click", () => saveAssessment(false));
+      document.getElementById("btnSaveAssessmentBottom").addEventListener("click", () => saveAssessment(false));
+      document.getElementById("btnGoToAnalysis").addEventListener("click", () => saveAssessment(true));
+
+      document.getElementById("btnDeleteCurrentYouth").addEventListener("click", async () => {
+        if (!selectedYouthId) return;
+        if (isCloudConnected && currentUser && db) {
+          const cfg = runtimeFirebaseConfig || EMBEDDED_FIREBASE_CONFIG;
+          await deleteDoc(doc(db, "artifacts", cfg.projectId || DEFAULT_WORKSPACE, "public", "data", "risk_assessments", selectedYouthId));
+        } else {
+          allRecords = allRecords.filter((r) => r.id !== selectedYouthId);
+          applyWorkspaceFilter();
+        }
+        selectedYouthId = ""; draftTotals = {};
+        showToast("삭제되었습니다.");
+      });
 
       document.getElementById("analysisYouthSelect").addEventListener("change", renderAnalysis);
       document.getElementById("analysisBaseRound").addEventListener("change", renderAnalysis);
       document.getElementById("analysisCompareRound").addEventListener("change", renderAnalysis);
-      document.getElementById("btnPrintReport").addEventListener("click", () => { document.getElementById("opinionPrintBox").textContent = document.getElementById("opinionTextarea").value; window.print(); });
-      document.getElementById("btnAutoGenerateOpinion").addEventListener("click", () => {
-        const y = youthRecords.find((r) => r.id === document.getElementById("analysisYouthSelect").value);
-        if (!y) return;
-        const m = computeRoundMetrics(y.group, y.assessments?.[document.getElementById("analysisCompareRound").value]?.totals || y.assessments?.pre?.totals || {});
-        document.getElementById("opinionTextarea").value = `${y.name} 청소년의 최근 위험요인 전체 평균은 ${m.riskAll.toFixed(2)}, 보호요인 전체 평균은 ${m.protAll.toFixed(2)}, 위기결과 평균은 ${m.crisisAll.toFixed(2)}입니다.`;
-      });
-      document.getElementById("btnSaveOpinion").addEventListener("click", async () => {
-        const y = youthRecords.find((r) => r.id === document.getElementById("analysisYouthSelect").value);
-        if (!y) return;
-        const updated = { ...y, opinion: document.getElementById("opinionTextarea").value };
-        await persistRecord(updated);
-        showToast("소견이 저장·동기화되었습니다.");
+      document.getElementById("btnPrintReport").addEventListener("click", () => {
+        document.getElementById("opinionPrintBox").textContent = document.getElementById("opinionTextarea").value;
+        window.print();
       });
 
-      document.querySelectorAll(".group-toggle-btn").forEach((b) => b.addEventListener("click", () => {
-        activeGroupFilter = b.dataset.groupFilter;
-        document.querySelectorAll(".group-toggle-btn").forEach((x) => x.className = x.dataset.groupFilter === activeGroupFilter ? "group-toggle-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm" : "group-toggle-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600");
-        renderGroup();
-      }));
+      document.getElementById("btnAutoGenerateOpinion").addEventListener("click", () => {
+        const y = scopedRecords.find((r) => r.id === document.getElementById("analysisYouthSelect").value);
+        if (!y) return;
+        const text = `${y.name} 대상자의 ${workspaceCode} 방 기준 사전·사후 평균치 비교 결과입니다. 주의·취약 항목을 우선 상담 주제로 설정해 주세요.`;
+        document.getElementById("opinionTextarea").value = text;
+        document.getElementById("opinionPrintBox").textContent = text;
+      });
+
+      document.getElementById("btnSaveOpinion").addEventListener("click", async () => {
+        const y = scopedRecords.find((r) => r.id === document.getElementById("analysisYouthSelect").value);
+        if (!y) return;
+        y.opinion = document.getElementById("opinionTextarea").value;
+        await saveRecord(y);
+        showToast("소견 저장·동기화 완료");
+      });
+
+      document.querySelectorAll(".group-toggle-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          activeGroupFilter = b.dataset.groupFilter;
+          document.querySelectorAll(".group-toggle-btn").forEach((x) => {
+            x.className = x.dataset.groupFilter === activeGroupFilter
+              ? "group-toggle-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm"
+              : "group-toggle-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600";
+          });
+          renderGroup();
+        });
+      });
 
       const shareModal = document.getElementById("shareGuideModal");
       const openShare = () => {
-        const u = new URL(window.location.href.startsWith("http") ? window.location.href : "https://example.com/");
-        u.searchParams.set("ws", workspaceCode);
-        document.getElementById("shareLinkInput").value = u.toString();
+        updateShareUI();
+        const cfgInput = document.getElementById("customFirebaseConfigInput");
+        if (!cfgInput.value.trim()) cfgInput.value = JSON.stringify(runtimeFirebaseConfig || EMBEDDED_FIREBASE_CONFIG, null, 2);
+        updateDiagnostics();
         shareModal.classList.remove("hidden"); shareModal.classList.add("flex");
       };
+      const closeShare = () => { shareModal.classList.add("hidden"); shareModal.classList.remove("flex"); };
       document.getElementById("btnOpenShareModal").addEventListener("click", openShare);
       document.getElementById("syncStatusBadge").addEventListener("click", openShare);
-      document.getElementById("btnCloseShareModal").addEventListener("click", () => { shareModal.classList.add("hidden"); shareModal.classList.remove("flex"); });
-      document.getElementById("btnCloseShareModalBottom").addEventListener("click", () => { shareModal.classList.add("hidden"); shareModal.classList.remove("flex"); });
-      document.getElementById("btnCopyShareLink").addEventListener("click", async () => { await navigator.clipboard.writeText(document.getElementById("shareLinkInput").value); showToast("링크 복사 완료"); });
-      document.getElementById("btnApplyWorkspaceCode").addEventListener("click", () => { workspaceCode = normalizeWs(document.getElementById("workspaceCodeInput").value); applyWorkspaceFilterAndRender(); loadForm(); openShare(); });
-      document.getElementById("btnConnectCustomDbConfig").addEventListener("click", async () => {
-        try { runtimeFirebaseConfig = JSON.parse(document.getElementById("customFirebaseConfigInput").value); await initSync(true); showToast("DB 연결 시도 완료"); }
-        catch (_) { showToast("JSON 형식 오류", "error"); }
+      document.getElementById("btnCloseShareModal").addEventListener("click", closeShare);
+      document.getElementById("btnCloseShareModalBottom").addEventListener("click", closeShare);
+
+      document.getElementById("btnCopyShareLink").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(document.getElementById("shareLinkInput").value); showToast("공유 링크 복사됨"); }
+        catch (_) { showToast("링크를 직접 복사해 주세요.", "info"); }
       });
-      document.getElementById("btnClearCustomDbConfig").addEventListener("click", async () => { runtimeFirebaseConfig = null; document.getElementById("customFirebaseConfigInput").value = JSON.stringify(EMBEDDED_FIREBASE_CONFIG, null, 2); await initSync(true); });
+
+      document.getElementById("btnApplyWorkspaceCode").addEventListener("click", async () => {
+        syncUrlWorkspace(document.getElementById("workspaceCodeInput").value);
+        applyWorkspaceFilter();
+        showToast(`Workspace '${workspaceCode}' 연결됨`);
+      });
+
+      document.getElementById("btnRunSyncCheck").addEventListener("click", () => initSync(false));
+      document.getElementById("btnConnectCustomDbConfig").addEventListener("click", async () => {
+        try {
+          runtimeFirebaseConfig = JSON.parse(document.getElementById("customFirebaseConfigInput").value);
+          await initSync(true);
+          showToast("커스텀 DB 연결 시도 완료");
+        } catch (_) { showToast("JSON 형식을 확인하세요.", "error"); }
+      });
+      document.getElementById("btnClearCustomDbConfig").addEventListener("click", async () => {
+        runtimeFirebaseConfig = null;
+        document.getElementById("customFirebaseConfigInput").value = JSON.stringify(EMBEDDED_FIREBASE_CONFIG, null, 2);
+        await initSync(true);
+        showToast("내장값으로 복원됨");
+      });
 
       const newModal = document.getElementById("newYouthModal");
-      document.getElementById("btnRepoNewYouth").addEventListener("click", () => { document.getElementById("modalEntryDate").value = getTodayStr(); newModal.classList.remove("hidden"); newModal.classList.add("flex"); });
+      document.getElementById("btnRepoNewYouth").addEventListener("click", () => {
+        document.getElementById("modalEntryDate").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("modalTeacherName").value = document.getElementById("globalTeacherName").value.trim();
+        newModal.classList.remove("hidden"); newModal.classList.add("flex");
+      });
       document.getElementById("btnCloseNewModal").addEventListener("click", () => { newModal.classList.add("hidden"); newModal.classList.remove("flex"); });
       document.getElementById("btnCancelNewModal").addEventListener("click", () => { newModal.classList.add("hidden"); newModal.classList.remove("flex"); });
       document.getElementById("btnConfirmNewYouth").addEventListener("click", async () => {
         const name = document.getElementById("modalYouthName").value.trim();
-        if (!name) return;
+        if (!name) { showToast("성명/코드를 입력하세요.", "error"); return; }
         const rec = {
-          id: `youth_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          shelter: SHELTER_NAME, workspaceCode: normalizeWs(workspaceCode), name,
+          id: `risk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name,
           group: document.getElementById("modalYouthGroup").value,
           entryDate: document.getElementById("modalEntryDate").value,
-          teacherName: document.getElementById("modalTeacherName").value.trim() || document.getElementById("globalTeacherName").value.trim(),
-          assessments: {}, opinion: "", updatedAt: Date.now()
+          teacherName: document.getElementById("modalTeacherName").value.trim(),
+          workspaceCode,
+          assessments: {},
+          opinion: "",
+          createdAt: Date.now()
         };
+        await saveRecord(rec);
+        selectedYouthId = rec.id; draftTotals = {};
         newModal.classList.add("hidden"); newModal.classList.remove("flex");
-        await persistRecord(rec);
-        selectedYouthId = rec.id; switchTab("input"); loadForm();
+        switchTab("input");
+        showToast(`${name} 등록 완료`);
       });
 
       document.getElementById("repoTableBody").addEventListener("click", async (e) => {
         const btn = e.target.closest("button[data-act]");
         if (!btn) return;
         const { act, id } = btn.dataset;
-        if (act === "edit") { selectedYouthId = id; switchTab("input"); loadForm(); }
-        else if (act === "analyze") { document.getElementById("analysisYouthSelect").value = id; switchTab("analysis"); }
-        else if (act === "del") {
-          if (isCloudConnected) await deleteDoc(doc(db, "artifacts", "uijeongbu-shelter-app", "public", "data", "shelter_assessments", id));
-          allSyncedRecords = allSyncedRecords.filter((r) => r.id !== id);
-          applyWorkspaceFilterAndRender();
+        if (act === "edit") {
+          selectedYouthId = id;
+          const y = scopedRecords.find((r) => r.id === id);
+          draftTotals = { ...(y?.assessments?.[selectedRound]?.totals || {}) };
+          switchTab("input");
+        } else if (act === "analyze") {
+          document.getElementById("analysisYouthSelect").value = id;
+          switchTab("analysis");
+        } else if (act === "del") {
+          if (isCloudConnected && currentUser && db) {
+            const cfg = runtimeFirebaseConfig || EMBEDDED_FIREBASE_CONFIG;
+            await deleteDoc(doc(db, "artifacts", cfg.projectId || DEFAULT_WORKSPACE, "public", "data", "risk_assessments", id));
+          } else {
+            allRecords = allRecords.filter((r) => r.id !== id);
+            applyWorkspaceFilter();
+          }
+          showToast("삭제되었습니다.");
         }
       });
 
       document.getElementById("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ workspaceCode, records: scopedRecords }, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([JSON.stringify({ workspaceCode, records: youthRecords }, null, 2)], { type: "application/json" }));
-        a.download = `위기보호요인_${workspaceCode}_${getTodayStr()}.json`;
+        a.href = URL.createObjectURL(blob);
+        a.download = `위험보호요인_${workspaceCode}.json`;
         a.click();
       });
+
       document.getElementById("inputImportJson").addEventListener("change", async (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        const parsed = JSON.parse(await f.text());
-        for (const r of (parsed.records || [])) await persistRecord({ ...r, workspaceCode: normalizeWs(workspaceCode) });
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const data = JSON.parse(await file.text());
+        const list = Array.isArray(data) ? data : data.records || [];
+        for (const item of list) {
+          if (item?.id && item?.name) await saveRecord({ ...item, workspaceCode });
+        }
+        showToast(`${list.length}건 복원 완료`);
         e.target.value = "";
       });
+    }
 
-      renderItemsTable(quickGroup);
+    window.addEventListener("DOMContentLoaded", () => {
+      workspaceCode = getInitialWorkspace();
+      document.getElementById("inputAssessDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("quickEntryDate").value = new Date().toISOString().slice(0, 10);
+      bindEvents();
+      syncUrlWorkspace(workspaceCode);
+      renderItemsTable();
       initSync(false);
     });
   </script>
