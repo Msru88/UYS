@@ -1159,21 +1159,20 @@ function renderGroup() {
   document.getElementById("grpProtAvg").textContent = protVals.length
     ? (protVals.reduce((a, b) => a + b, 0) / protVals.length).toFixed(2)
     : "-";
-}
 
-      if (groupChart) groupChart.destroy();
-      groupChart = new Chart(document.getElementById("groupCompareChartCanvas"), {
-        type: "bar",
-        data: {
-          labels: ITEMS.map((i) => i.name),
-          datasets: [
-            { label: "집단 평균", data: avgsByItem, backgroundColor: "#4f46e5" },
-            { label: "쉼터 기준", data: ITEMS.map((i) => getBenchmark(i, activeGroupFilter)[0]), backgroundColor: "#f59e0b" }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-    }
+  if (groupChart) groupChart.destroy();
+  groupChart = new Chart(document.getElementById("groupCompareChartCanvas"), {
+    type: "bar",
+    data: {
+      labels: ITEMS.map((i) => i.name),
+      datasets: [
+        { label: "집단 평균", data: avgsByItem, backgroundColor: "#4f46e5" },
+        { label: "쉼터 기준", data: ITEMS.map((i) => getBenchmark(i, activeGroupFilter)[0]), backgroundColor: "#f59e0b" }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+}
 
     function switchTab(tab) {
       activeTab = tab;
