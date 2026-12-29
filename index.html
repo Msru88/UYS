@@ -1056,6 +1056,8 @@ const selectedYear = analysisYearState.analysis || "ALL";
   }
   document.getElementById("analysisEmptyState").classList.add("hidden");
   document.getElementById("analysisReportArea").classList.remove("hidden");
+      const baseKey = document.getElementById("analysisBaseSelect")?.value || "pre";
+const compKey = document.getElementById("analysisCompSelect")?.value || "post1";
 const baseEntry = youth.assessments?.[baseKey];
   const compEntry = youth.assessments?.[compKey];
   const baseAvgs =
