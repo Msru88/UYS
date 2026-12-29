@@ -169,6 +169,7 @@
         </div>
 
         <div class="overflow-x-auto">
+          <div id="questionSheetContainer" class="space-y-4 p-4"></div>
           <table class="w-full text-sm border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
@@ -694,14 +695,147 @@
       document.getElementById("bannerYouthName").textContent = youth.name;
       document.getElementById("bannerYouthMeta").textContent = `입소일: ${youth.entryDate || "-"} | 담당: ${youth.teacherName || "-"} | 방: ${workspaceCode}`;
     }
+const QUESTION_GROUPS = [
+  { id: 1, title: "1~10번", start: 1, end: 10, isProtected: false },
+  { id: 2, title: "11~15번", start: 11, end: 15, isProtected: false },
+  { id: 3, title: "16~20번", start: 16, end: 20, isProtected: false },
+  { id: 4, title: "21~25번", start: 21, end: 25, isProtected: false },
+  { id: 5, title: "26~37번", start: 26, end: 37, isProtected: false },
+  { id: 6, title: "38~47번", start: 38, end: 47, isProtected: false },
+  { id: 7, title: "48~52번", start: 48, end: 52, isProtected: false },
+  { id: 8, title: "53~56번", start: 53, end: 56, isProtected: false },
+  { id: 9, title: "57~61번", start: 57, end: 61, isProtected: false },
+  { id: 10, title: "62~66번", start: 62, end: 66, isProtected: false },
+  { id: 11, title: "67~71번", start: 67, end: 71, isProtected: true },
+  { id: 12, title: "72~77번", start: 72, end: 77, isProtected: true },
+  { id: 13, title: "78~79번", start: 78, end: 79, isProtected: true },
+  { id: 14, title: "80~82번", start: 80, end: 82, isProtected: true },
+  { id: 15, title: "83~85번", start: 83, end: 85, isProtected: true },
+  { id: 16, title: "86~101번", start: 86, end: 101, isProtected: false }
+];
 
+const QUESTIONS = {
+  1: "나는 불행한 사람이다.", 2: "나는 늘 마음이 슬퍼진다.", 3: "나에게는 더 이상 희망이 없다.",
+  4: "나의 잘못 때문에 마음이 괴롭다.", 5: "아무도 나를 이해하지 못한다.", 6: "나는 여러 가지 걱정이 많다.",
+  7: "나는 신경이 매우 날카롭고 불안하다.", 8: "나는 가끔 손에 땀이 나고 긴장 된다.", 9: "나는 아무 이유도 없이 두려워진다.",
+  10: "나는 무서운 생각이 들 때가 많다.", 11: "나는 답답해서 한 자리에 오래 앉아 있지 못한다.",
+  12: "나는 하고 싶은 것이 있으면 그것을 잘 참지 못한다.", 13: "나는 최근에 자제력을 잃을 때가 많다.",
+  14: "나는 침착하지 못하다고 꾸중을 들을 때가 자주 있다.", 15: "나는 생각 없이 함부로 말을 해서 후회할 때가 있다.",
+  16: "필요하다면 법을 어길 수 있다.", 17: "남들에게 알려지지만 않는다면 법을 어기는 행위를 해도 괜찮다.",
+  18: "다른 사람들도 법을 어기므로 내가 법을 어긴다고 해서 나쁜 것은 아니다.",
+  19: "용기를 보이거나 스릴 있는 일을 하기 위해 법이나 규율을 어길 수도 있다.",
+  20: "친구들과 어울리기 위해서는 법을 어기는 행동을 할 수도 있다.",
+  21: "나는 쉽게 욱하는 성질이 있어서 화가 나면 다른 사람과 치고받으며 잘 싸우는 편이다.",
+  22: "나는 화가 나면 물불을 가리지 않는 편이다.",
+  23: "나에게 폭력을 가하는 사람에게는 주먹을 날리거나 더 세게 때린다.",
+  24: "나는 누구든지 나를 무시하면 내 힘을 보여준다.", 25: "나는 누구든지 나에게 욕설을 하면 반드시 주먹을 휘두른다.",
+  26: "나는 공부, 일 또는 다른 활동에 있어서 부주의하게 실수를 많이 한다.",
+  27: "나는 공부를 하거나 놀이를 할 때 지속적으로 주의집중을 하지 못한다.",
+  28: "나는 다른 사람이 말할 때 귀담아 듣지 않는다.",
+  29: "나는 흔히 시킨 일을 끝내지 못하고 도중에 포기해 버린다.",
+  30: "나는 일을 계획성 있게 하지 못한다.", 31: "나는 매일 해야 하는 일을 쉽게 잊어버린다.",
+  32: "나는 내 물건들 (장난감, 학교숙제, 연필, 책 등)을 자주 잃어버린다.",
+  33: "나는 외부의 자극에 의해 쉽게 산만해진다.",
+  34: "나는 학교 공부 또는 숙제 등 지속적인 노력이 필요한 일을 하기 싫어한다.",
+  35: "나는 공부에 관해서는 이해도가 낮다.",
+  36: "수업시간에 선생님의 설명을 이해하는 것이 너무 어려웠다.", 37: "나는 지능이 떨어지는 것 같다.",
+  38: "누가 내 생각을 조종하는 것 같다.", 39: "다른 사람은 듣지 못하는 헛소리가 들린다.",
+  40: "내가 생각하는 것이 내 생각 같지 않다.", 41: "나는 사람들과 함께 있을 때에도 고독을 느낀다.",
+  42: "내 죄 때문에 벌을 받아야 한다.", 43: "내 몸 어딘가가 병들었다고 생각한다.",
+  44: "나는 늘 남과 동떨어져 있는 느낌이다.", 45: "내 마음 어딘가 이상하다고 생각한다.",
+  46: "나의 사사로운 생각을 남이 아는 것 같다.", 47: "나는 성 문제로 고민한다.",
+  48: "부모님은 나에게 심한 말을 하거나 심한 욕을 하신다.", 49: "부모님은 나를 심하게 때리신다.",
+  50: "부모님은 화가 나면 나에게 물건을 던지거나 흉기로 협박하신다.",
+  51: "부모님은 화풀이로 나를 혼내시는 경우가 많다.",
+  52: "나는 부모님에게 이유도 모르는 채 혼나는 경우가 많다.",
+  53: "부모님은 혹시 내가 특별한 이유 없이 학교에 결석해도 뭐라 하지 않으신다.",
+  54: "부모님은 내가 외박을 해도 어디에서 지냈는지 확인하지 않으신다.",
+  55: "부모님은 혹시 내가 담배를 피워도 내버려 두실 것이다.",
+  56: "부모님은 혹시 내가 술을 마셔도 내버려 두실 것이다.",
+  57: "가족이나 친척 중에 감옥에 갔던 분이 계신다.",
+  58: "가족 중 약물 복용을 하거나 알코올 중독인 사람이 있다.", 59: "비행을 저지르는 형제가 있다.",
+  60: "가족 중 가출했던 혹은 가출한 사람이 있다.", 61: "어머니가 아버지에게 맞는 것을 본 적이 있다.",
+  62: "나에게는 일주일에 한 번 이상 술을 마시는 친구가 있다.",
+  63: "나에게는 약물남용(예: 본드, 니스, 신나)을 하는 친구가 있다.", 64: "나에게는 가출한 친구가 있다.",
+  65: "나에게는 경찰이나 파출소에 잡혀간 친구가 있다.", 66: "나에게는 폭력서클에 소속되어 있는 친구가 있다.",
+  67: "나는 내가 다른 사람들만큼은 가치 있는 사람이라고 느낀다.",
+  68: "나는 좋은 자질들을 많이 가지고 있는 것 같다.", 69: "나는 나 자신에 대해 만족하고 있다.",
+  70: "나는 어려운 상황이 닥쳐도 유연하게 대처하는 편이다.", 71: "나는 머리가 좋다고 생각한다.",
+  72: "나는 주어진 일을 끝까지 해낸다.", 73: "나는 다른 사람들의 감정을 배려해준다.",
+  74: "나는 어려운 상황에서도 유머감각을 잃지 않는다.",
+  75: "나는 커서 어떤 사람이 되고 싶다는 생각이 있다.", 76: "나는 내 꿈을 이루기 위해 노력하고 있다.",
+  77: "나는 내가 한 행동에 대해 책임을 진다.", 78: "나는 공부하는 것을 좋아한다.",
+  79: "나는 공부를 열심히 한다.", 80: "나는 학교생활이 재미있다(혹은 재미있었다.)",
+  81: "나는 공부 말고도 학교에 가고 싶은 이유가 있다.",
+  82: "직업이나 미래의 성공을 위해서는 학교 교육을 받을 필요가 있다.",
+  83: "나는 좋아하는 선생님이 있다.", 84: "나에겐 도움을 주시는 선생님이 있다.",
+  85: "나에겐 나의 잘못을 진심으로 지적해 주시는 선생님이 있다.",
+  86: "나는 가정에서 폭언이나 욕설에 시달린 적이 있다.", 87: "나는 가정에서 신체적 폭력을 당한 적이 있다.",
+  88: "나는 가스, 본드를 불어본 적이 있다.", 89: "나는 술, 담배를 일주일에 3일 이상 한다.",
+  90: "하루에 4시간 이상 인터넷을 하고 있다.", 91: "인터넷 때문에 해야 할 일을 못하고 있다.",
+  92: "나는 성폭력을 당한 적이 있다.", 93: "나는 성매매 제의를 하거나 받은 적이 있다.",
+  94: "나는 남의 물건을 자주 훔쳤다.", 95: "나는 다른 사람의 돈을 강제로 빼앗은 적이 있다.",
+  96: "나는 자살을 시도해 본 적이 있다.", 97: "나는 자살 계획을 구체적으로 세워본 적이 있다.",
+  98: "나는 학교를 그만 둘 계획을 구체적으로 세운 적이 있다.",
+  99: "나는 학교로부터 정학이나 퇴학 통보를 받은 적이 있다.",
+  100: "나는 학교에서 폭행과 괴롭힘을 당한 적이 있다.", 101: "나는 학교폭력의 피해자이다."
+};
+
+let draftQuestionScores = {};
+
+function recalculateTotalsFromQuestions() {
+  QUESTION_GROUPS.forEach((grp) => {
+    let sum = 0;
+    let answered = 0;
+    for (let qNum = grp.start; qNum <= grp.end; qNum++) {
+      const val = draftQuestionScores[qNum];
+      if (val !== undefined && val !== null && val !== "") {
+        sum += Number(val);
+        answered++;
+      }
+    }
+    draftTotals[grp.id] = answered > 0 ? sum : "";
+  });
+}
+
+function renderQuestionSheet() {
+  const wrap = document.getElementById("questionSheetContainer");
+  if (!wrap) return;
+  wrap.innerHTML = QUESTION_GROUPS.map((grp) => {
+    const count = grp.end - grp.start + 1;
+    const sum = draftTotals[grp.id] ?? 0;
+    const avg = (Number(sum) / count).toFixed(2);
+    let rowsHtml = "";
+    for (let qNum = grp.start; qNum <= grp.end; qNum++) {
+      const cur = draftQuestionScores[qNum];
+      const btns = [0, 1, 2, 3, 4].map((score) => {
+        const active = Number(cur) === score;
+        return `<button type="button" data-q="${qNum}" data-score="${score}"
+          class="q-score-btn w-8 h-8 rounded-lg text-xs font-bold border ${active ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300"}">${score}</button>`;
+      }).join("");
+      rowsHtml += `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 border-b border-slate-100 text-xs">
+          <div class="text-slate-800"><strong class="text-indigo-700 mr-1.5">${qNum}.</strong>${QUESTIONS[qNum]}</div>
+          <div class="flex items-center gap-1 shrink-0">${btns}</div>
+        </div>`;
+    }
+    return `
+      <details class="rounded-xl border border-slate-200 bg-white overflow-hidden" ${grp.id === 1 ? "open" : ""}>
+        <summary class="px-4 py-3 bg-slate-50 cursor-pointer flex items-center justify-between text-sm font-bold text-slate-800">
+          <span>${grp.title} (${count}문항)</span>
+          <span class="text-xs text-indigo-700">총점 ${sum}점 · 평균 ${avg}</span>
+        </summary>
+        <div class="px-4 py-2">${rowsHtml}</div>
+      </details>`;
+  }).join("");
+}
     function renderItemsTable() {
       const youth = scopedRecords.find((y) => y.id === selectedYouthId);
       const group = youth ? youth.group : quickGroup;
       const tbody = document.getElementById("itemsTableBody");
       tbody.innerHTML = "";
       let filled = 0;
-
+      
       ITEMS.forEach((item) => {
         const raw = draftTotals[item.id];
         const total = raw === "" || raw === undefined || raw === null ? null : Number(raw);
@@ -806,7 +940,7 @@
         selectedYouthId = youth.id;
       }
       youth.assessments = youth.assessments || {};
-      youth.assessments[selectedRound] = { date, totals: { ...draftTotals }, savedAt: Date.now() };
+      youth.assessments[selectedRound] = { date, totals: { ...draftTotals }, questionScores: { ...draftQuestionScores }, savedAt: Date.now() };
       await saveRecord(youth);
       showToast(`${youth.name} 저장·동기화 완료`);
       if (goAnalysis) {
@@ -946,7 +1080,14 @@
 
     function bindEvents() {
       document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-
+document.getElementById("questionSheetContainer")?.addEventListener("click", (e) => {
+  const btn = e.target.closest("button.q-score-btn");
+  if (!btn) return;
+  draftQuestionScores[Number(btn.dataset.q)] = Number(btn.dataset.score);
+  recalculateTotalsFromQuestions();
+  renderQuestionSheet();
+  renderItemsTable();
+});
       document.getElementById("itemsTableBody").addEventListener("input", (e) => {
         const inp = e.target.closest("input[data-item-id]");
         if (!inp) return;
@@ -970,7 +1111,7 @@
       });
 
       document.getElementById("quickYouthGroup").addEventListener("change", (e) => { quickGroup = e.target.value; renderItemsTable(); });
-      document.getElementById("btnNewYouth").addEventListener("click", () => { selectedYouthId = ""; draftTotals = {}; renderInputBanner(); renderItemsTable(); });
+      document.getElementById("btnNewYouth").addEventListener("click", () => { selectedYouthId = ""; draftTotals = {}; draftQuestionScores = {}; renderInputBanner(); renderItemsTable(); renderQuestionSheet(); });
       document.getElementById("btnSaveAssessment").addEventListener("click", () => saveAssessment(false));
       document.getElementById("btnSaveAssessmentBottom").addEventListener("click", () => saveAssessment(false));
       document.getElementById("btnGoToAnalysis").addEventListener("click", () => saveAssessment(true));
@@ -984,7 +1125,7 @@
           allRecords = allRecords.filter((r) => r.id !== selectedYouthId);
           applyWorkspaceFilter();
         }
-        selectedYouthId = ""; draftTotals = {};
+        selectedYouthId = ""; draftTotals = {}; draftQuestionScores = {};
         showToast("삭제되었습니다.");
       });
 
@@ -1145,6 +1286,7 @@
       bindEvents();
       syncUrlWorkspace(workspaceCode);
       renderItemsTable();
+      renderQuestionSheet();
       initSync(false);
     });
   </script>
