@@ -1082,7 +1082,7 @@ const baseEntry = youth.assessments?.[baseKey];
       document.getElementById("repYouthName").textContent = youth.name;
       document.getElementById("repEntryDate").textContent = `입소일: ${youth.entryDate || "-"}`;
       document.getElementById("repTeacher").textContent = `담당자: ${youth.teacherName || "-"}`;
-      document.getElementById("repRetestStatus").textContent = getRetestBadge(youth.entryDate).replace(/<[^>]+>/g, "");
+      document.getElementById("repRetestStatus").textContent = "";
 
       const tbody = document.getElementById("domainCompareTableBody");
       tbody.innerHTML = "";
