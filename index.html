@@ -1274,6 +1274,31 @@ container.querySelectorAll("button.q-score-btn[data-q]").forEach((btn) => {
     }
   }
 }
+      }
+  }
+}
+
+function syncItemTableTotals() {
+  if (typeof draftTotals !== "object" || !draftTotals) return;
+
+  const root = document.getElementById("itemsTableBody") || document;
+  root.querySelectorAll("input[data-item-id]").forEach((inp) => {
+    const rawKey = String(inp.dataset.itemId ?? "");
+    const numKey = Number(rawKey);
+    const val =
+      draftTotals[rawKey] !== undefined
+        ? draftTotals[rawKey]
+        : !Number.isNaN(numKey)
+          ? draftTotals[numKey]
+          : undefined;
+
+    const nextVal = val === undefined || val === null ? "" : String(val);
+    if (document.activeElement !== inp && inp.value !== nextVal) {
+      inp.value = nextVal;
+    }
+  });
+}
+
 function applyQuestionScore(qNum, rawVal, options = {}) {
   const { autoAdvance = false } = options;
   const key = String(qNum);
@@ -1288,7 +1313,8 @@ function applyQuestionScore(qNum, rawVal, options = {}) {
 
   recalculateTotalsFromQuestions();
   renderItemsTable();
-  syncQuestionSheetActiveState(key);
+syncItemTableTotals();
+syncQuestionSheetActiveState(key);
 syncQuestionSheetInputsAndTotals(key);
   if (autoAdvance && draftQuestionScores[key] !== undefined) {
     focusNextQuestionInput(qNum);
