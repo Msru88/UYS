@@ -834,17 +834,7 @@ function renderQuestionSheet() {
         <div class="px-4 py-2">${rowsHtml}</div>
       </details>`;
   }).join("");
-}
-    return `
-      <details class="rounded-xl border border-slate-200 bg-white overflow-hidden" ${grp.id === 1 ? "open" : ""}>
-        <summary class="px-4 py-3 bg-slate-50 cursor-pointer flex items-center justify-between text-sm font-bold text-slate-800">
-          <span>${grp.title} (${count}문항)</span>
-          <span class="text-xs text-indigo-700">총점 ${sum}점 · 평균 ${avg}</span>
-        </summary>
-        <div class="px-4 py-2">${rowsHtml}</div>
-      </details>`;
-  }).join("");
-}
+    }
     function renderItemsTable() {
       const youth = scopedRecords.find((y) => y.id === selectedYouthId);
       const group = youth ? youth.group : quickGroup;
