@@ -1232,6 +1232,48 @@ container.querySelectorAll("button.q-score-btn[data-q]").forEach((btn) => {
     if (parentDetails) parentDetails.open = true;
   }
 }
+      function syncQuestionSheetInputsAndTotals(activeQNum) {
+  const container = document.getElementById("questionSheetContainer");
+  if (!container) return;
+
+  container.querySelectorAll("input.q-score-input[data-q]").forEach((input) => {
+    const q = String(input.dataset.q);
+    const val = draftQuestionScores[q];
+    if (document.activeElement !== input) {
+      input.value = val === undefined || val === null || val === "" ? "" : String(val);
+    }
+    if ("placeholder" in input) input.placeholder = "-";
+  });
+
+  container.querySelectorAll("[data-section-questions]").forEach((sec) => {
+    const qList = String(sec.dataset.sectionQuestions || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!qList.length) return;
+
+    let sum = 0;
+    let count = 0;
+    qList.forEach((q) => {
+      const v = draftQuestionScores[q];
+      if (v !== undefined && v !== null && v !== "") {
+        sum += Number(v);
+        count += 1;
+      }
+    });
+    const summaryEl = sec.querySelector(".q-section-summary");
+    if (summaryEl) {
+      summaryEl.textContent = `총점 ${sum}점 · 평균 ${(count ? sum / count : 0).toFixed(2)}`;
+    }
+  });
+
+  if (activeQNum) {
+    const activeInput = container.querySelector(`input.q-score-input[data-q="${activeQNum}"]`);
+    if (activeInput && document.activeElement !== activeInput) {
+      activeInput.value = draftQuestionScores[String(activeQNum)] ?? "";
+    }
+  }
+}
 function applyQuestionScore(qNum, rawVal, options = {}) {
   const { autoAdvance = false } = options;
   const key = String(qNum);
@@ -1247,7 +1289,7 @@ function applyQuestionScore(qNum, rawVal, options = {}) {
   recalculateTotalsFromQuestions();
   renderItemsTable();
   syncQuestionSheetActiveState(key);
-
+syncQuestionSheetInputsAndTotals(key);
   if (autoAdvance && draftQuestionScores[key] !== undefined) {
     focusNextQuestionInput(qNum);
   }
