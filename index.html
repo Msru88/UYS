@@ -1193,29 +1193,90 @@ function renderGroup() {
       document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 const questionSheetEl = document.getElementById("questionSheetContainer");
 
-function applyQuestionScore(qNum, rawVal) {
+      function focusNextQuestionInput(currentQNum) {
+  const nextNum = Number(currentQNum) + 1;
+  const nextEl =
+    document.querySelector(`input.q-score-input[data-q="${nextNum}"]`) ||
+    document.querySelector(`[data-q-input="${nextNum}"]`) ||
+    document.querySelector(`button.q-score-btn[data-q="${nextNum}"][data-score="0"]`);
+  if (!nextEl) return;
+
+  const details = nextEl.closest("details");
+  if (details) details.open = true;
+
+  requestAnimationFrame(() => {
+    nextEl.focus({ preventScroll: false });
+    if (typeof nextEl.select === "function") nextEl.select();
+  });
+}
+
+function syncQuestionSheetActiveState(activeQNum) {
+  const container = document.getElementById("questionSheetContainer");
+  if (!container) return;
+
+  container.querySelectorAll("button.q-score-btn[data-q]").forEach((btn) => {
+    const q = String(btn.dataset.q);
+    const score = String(btn.dataset.score);
+    const isSelected = String(draftQuestionScores[q] ?? "") === score;
+    btn.classList.toggle("ring-2", isSelected);
+    btn.classList.toggle("ring-indigo-600", isSelected);
+    btn.classList.toggle("bg-indigo-600", isSelected);
+    btn.classList.toggle("text-white", isSelected);
+  });
+
+  if (activeQNum) {
+    const currentBtn = container.querySelector(`button.q-score-btn[data-q="${activeQNum}"]`);
+    const parentDetails = currentBtn?.closest("details");
+    if (parentDetails) parentDetails.open = true;
+  }
+}
+function applyQuestionScore(qNum, rawVal, options = {}) {
+  const { autoAdvance = false } = options;
+  const key = String(qNum);
+
   if (rawVal === "" || rawVal === null || rawVal === undefined) {
-    delete draftQuestionScores[qNum];
+    delete draftQuestionScores[key];
   } else {
     const num = Number(rawVal);
     if (Number.isNaN(num)) return;
-    draftQuestionScores[qNum] = Math.max(0, Math.min(4, Math.trunc(num)));
+    draftQuestionScores[key] = Math.max(0, Math.min(4, Math.trunc(num)));
   }
-  recalculateTotalsFromQuestions();
-  renderQuestionSheet();
-  renderItemsTable();
-}
 
+  recalculateTotalsFromQuestions();
+  renderItemsTable();
+  syncQuestionSheetActiveState(key);
+
+  if (autoAdvance && draftQuestionScores[key] !== undefined) {
+    focusNextQuestionInput(qNum);
+  }
+}
 questionSheetEl?.addEventListener("click", (e) => {
   const btn = e.target.closest("button.q-score-btn");
   if (!btn) return;
-  applyQuestionScore(Number(btn.dataset.q), Number(btn.dataset.score));
+  e.preventDefault();
+  e.stopPropagation();
+  applyQuestionScore(Number(btn.dataset.q), Number(btn.dataset.score), { autoAdvance: true });
 });
 
 questionSheetEl?.addEventListener("change", (e) => {
   const input = e.target.closest("input.q-score-input");
   if (!input) return;
-  applyQuestionScore(Number(input.dataset.q), input.value.trim());
+  applyQuestionScore(Number(input.dataset.q), input.value.trim(), { autoAdvance: true });
+});
+
+questionSheetEl?.addEventListener("keydown", (e) => {
+  const input = e.target.closest("input.q-score-input");
+  if (!input) return;
+  const qNum = Number(input.dataset.q);
+  if (/^[0-4]$/.test(e.key)) {
+    e.preventDefault();
+    e.stopPropagation();
+    input.value = e.key;
+    applyQuestionScore(qNum, Number(e.key), { autoAdvance: true });
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    focusNextQuestionInput(qNum);
+  }
 });
       document.getElementById("itemsTableBody").addEventListener("input", (e) => {
         const inp = e.target.closest("input[data-item-id]");
