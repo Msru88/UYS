@@ -1214,15 +1214,17 @@ function syncQuestionSheetActiveState(activeQNum) {
   const container = document.getElementById("questionSheetContainer");
   if (!container) return;
 
-  container.querySelectorAll("button.q-score-btn[data-q]").forEach((btn) => {
-    const q = String(btn.dataset.q);
-    const score = String(btn.dataset.score);
-    const isSelected = String(draftQuestionScores[q] ?? "") === score;
-    btn.classList.toggle("ring-2", isSelected);
-    btn.classList.toggle("ring-indigo-600", isSelected);
-    btn.classList.toggle("bg-indigo-600", isSelected);
-    btn.classList.toggle("text-white", isSelected);
-  });
+container.querySelectorAll("button.q-score-btn[data-q]").forEach((btn) => {
+  const q = String(btn.dataset.q);
+  const score = String(btn.dataset.score);
+  const isSelected = String(draftQuestionScores[q] ?? "") === score;
+
+  btn.classList.toggle("ring-2", isSelected);
+  btn.classList.toggle("ring-indigo-600", isSelected);
+  btn.style.backgroundColor = isSelected ? "#4f46e5" : "";
+  btn.style.color = isSelected ? "#ffffff" : "";
+  btn.style.borderColor = isSelected ? "#4f46e5" : "";
+});
 
   if (activeQNum) {
     const currentBtn = container.querySelector(`button.q-score-btn[data-q="${activeQNum}"]`);
