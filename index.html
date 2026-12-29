@@ -937,12 +937,21 @@ function renderQuestionSheet() {
       document.getElementById("inputProgressBar").style.width = `${Math.round((filled / ITEMS.length) * 100)}%`;
     }
 
-    function getRetestBadge(entryDate) {
-      if (!entryDate) return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-xs">입소일 미기재</span>`;
-      const days = Math.floor((Date.now() - new Date(entryDate).getTime()) / 86400000);
-      if (days >= 90) return `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">재검사 도래 (${days}일)</span>`;
-      return `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-xs font-semibold">경과 ${days}일</span>`;
-    }
+function getRetestBadge(entryDate, assessments = {}) {
+  const has3m = Boolean(
+    assessments?.["3m"] ||
+    assessments?.post1 ||
+    assessments?.["3개월"] ||
+    assessments?.["3month"]?.completed
+  );
+  if (has3m) {
+    return `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-xs font-semibold">3개월 완료</span>`;
+  }
+  if (!entryDate) return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-xs">입소일 미기재</span>`;
+  const days = Math.floor((Date.now() - new Date(entryDate).getTime()) / 86400000);
+  if (days >= 90) return `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">재검사 도래 (${days - 90}일 경과)</span>`;
+  return `<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-xs font-semibold">D-${90 - days}</span>`;
+}
 
     function renderRepository() {
       const tbody = document.getElementById("repoTableBody");
@@ -961,7 +970,7 @@ function renderQuestionSheet() {
         tr.innerHTML = `
           <td class="py-3 px-3"><div class="font-bold text-slate-900">${y.name}</div><div class="text-xs text-slate-500">${y.group === "middle" ? "중학생" : "고등학생 이상"}</div></td>
           <td class="py-3 px-3 text-xs text-slate-600"><div>입소: ${y.entryDate || "-"}</div><div>담당: ${y.teacherName || "-"}</div></td>
-          <td class="py-3 px-3">${getRetestBadge(y.entryDate)}</td>
+          <td class="py-3 px-3">${getRetestBadge(y.entryDate, y.assessments)}</td>
           <td class="py-3 px-3"><div class="flex flex-wrap gap-1">${roundsHtml}</div></td>
           <td class="py-3 px-3 text-center space-x-1">
             <button data-act="edit" data-id="${y.id}" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">입력</button>
