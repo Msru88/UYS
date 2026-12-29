@@ -808,17 +808,34 @@ function renderQuestionSheet() {
     let rowsHtml = "";
     for (let qNum = grp.start; qNum <= grp.end; qNum++) {
       const cur = draftQuestionScores[qNum];
+      const hasVal = cur !== undefined && cur !== null && cur !== "";
       const btns = [0, 1, 2, 3, 4].map((score) => {
-        const active = Number(cur) === score;
+        const active = hasVal && Number(cur) === score;
         return `<button type="button" data-q="${qNum}" data-score="${score}"
           class="q-score-btn w-8 h-8 rounded-lg text-xs font-bold border ${active ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300"}">${score}</button>`;
       }).join("");
       rowsHtml += `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 border-b border-slate-100 text-xs">
           <div class="text-slate-800"><strong class="text-indigo-700 mr-1.5">${qNum}.</strong>${QUESTIONS[qNum]}</div>
-          <div class="flex items-center gap-1 shrink-0">${btns}</div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-1">${btns}</div>
+            <input type="number" min="0" max="4" step="1" inputmode="numeric"
+              data-q="${qNum}" value="${hasVal ? Number(cur) : ""}" placeholder="-"
+              aria-label="${qNum}번 문항 점수"
+              class="q-score-input w-12 h-8 px-1 text-center rounded-lg text-xs font-bold border border-slate-300 bg-slate-50 text-slate-900 focus:bg-white focus:border-indigo-600 focus:outline-none" />
+          </div>
         </div>`;
     }
+    return `
+      <details class="rounded-xl border border-slate-200 bg-white overflow-hidden" ${grp.id === 1 ? "open" : ""}>
+        <summary class="px-4 py-3 bg-slate-50 cursor-pointer flex items-center justify-between text-sm font-bold text-slate-800">
+          <span>${grp.title} (${count}문항)</span>
+          <span class="text-xs text-indigo-700">총점 ${sum}점 · 평균 ${avg}</span>
+        </summary>
+        <div class="px-4 py-2">${rowsHtml}</div>
+      </details>`;
+  }).join("");
+}
     return `
       <details class="rounded-xl border border-slate-200 bg-white overflow-hidden" ${grp.id === 1 ? "open" : ""}>
         <summary class="px-4 py-3 bg-slate-50 cursor-pointer flex items-center justify-between text-sm font-bold text-slate-800">
@@ -1080,13 +1097,31 @@ function renderQuestionSheet() {
 
     function bindEvents() {
       document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-document.getElementById("questionSheetContainer")?.addEventListener("click", (e) => {
-  const btn = e.target.closest("button.q-score-btn");
-  if (!btn) return;
-  draftQuestionScores[Number(btn.dataset.q)] = Number(btn.dataset.score);
+const questionSheetEl = document.getElementById("questionSheetContainer");
+
+function applyQuestionScore(qNum, rawVal) {
+  if (rawVal === "" || rawVal === null || rawVal === undefined) {
+    delete draftQuestionScores[qNum];
+  } else {
+    const num = Number(rawVal);
+    if (Number.isNaN(num)) return;
+    draftQuestionScores[qNum] = Math.max(0, Math.min(4, Math.trunc(num)));
+  }
   recalculateTotalsFromQuestions();
   renderQuestionSheet();
   renderItemsTable();
+}
+
+questionSheetEl?.addEventListener("click", (e) => {
+  const btn = e.target.closest("button.q-score-btn");
+  if (!btn) return;
+  applyQuestionScore(Number(btn.dataset.q), Number(btn.dataset.score));
+});
+
+questionSheetEl?.addEventListener("change", (e) => {
+  const input = e.target.closest("input.q-score-input");
+  if (!input) return;
+  applyQuestionScore(Number(input.dataset.q), input.value.trim());
 });
       document.getElementById("itemsTableBody").addEventListener("input", (e) => {
         const inp = e.target.closest("input[data-item-id]");
