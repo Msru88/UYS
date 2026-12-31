@@ -1643,9 +1643,6 @@ initSync(false);
       if (input) input.placeholder = cfg.respondentPlaceholder;
     }
 
-      document.getElementById("copyTeacherSurveyLinkBtn")?.addEventListener("click", () => copy("teacher", "교사용 설문 링크"));
-    }
-
     const tryPatch = () => {
       if (typeof window.saveRecord !== "function" || window.saveRecord.__uysPatched) return false;
       const orig = window.saveRecord;
