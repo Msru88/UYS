@@ -1643,21 +1643,6 @@ initSync(false);
       if (input) input.placeholder = cfg.respondentPlaceholder;
     }
 
-    const shareModal = document.querySelector('[id*="share"][class*="modal"], [id*="Share"]') || document.body;
-    if (!document.getElementById("uysShareRoleBar")) {
-      const bar = document.createElement("div");
-      bar.id = "uysShareRoleBar";
-      bar.innerHTML = `
-        <button type="button" id="copyYouthSurveyLinkBtn">청소년용 설문 링크 복사</button>
-        <button type="button" id="copyTeacherSurveyLinkBtn">교사용 설문 링크 복사</button>
-      `;
-      shareModal.appendChild(bar);
-      const copy = async (role, label) => {
-        const link = buildRoleSurveyUrl(role);
-        try { await navigator.clipboard.writeText(link); alert(`${label} 복사 완료:\n${link}`); }
-        catch (_) { prompt(`${label}를 복사하세요:`, link); }
-      };
-      document.getElementById("copyYouthSurveyLinkBtn")?.addEventListener("click", () => copy("youth", "청소년용 설문 링크"));
       document.getElementById("copyTeacherSurveyLinkBtn")?.addEventListener("click", () => copy("teacher", "교사용 설문 링크"));
     }
 
