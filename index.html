@@ -993,15 +993,15 @@ function getRetestBadge(entryDate, assessments = {}) {
         setBadge("saving", "저장 중...");
         await setDoc(doc(db, "artifacts", cfg.projectId || DEFAULT_WORKSPACE, "public", "data", "risk_assessments", record.id), record);
         setBadge("ok", `동기화 연결됨 (${workspaceCode})`);
-      } else {
-        const idx = allRecords.findIndex((r) => r.id === record.id);
-        if (idx >= 0) allRecords[idx] = record; else allRecords.unshift(record);
-        applyWorkspaceFilter();
-        syncRecordToSheet(record.workspaceCode, record);
-      }
-      return true;
+} else {
+      const idx = allRecords.findIndex((r) => r.id === record.id);
+      if (idx >= 0) allRecords[idx] = record; else allRecords.unshift(record);
+      applyWorkspaceFilter();
     }
 
+    syncRecordToSheet(record.workspaceCode, record);
+    return true;
+  }
     async function saveAssessment(goAnalysis = false) {
       const date = document.getElementById("inputAssessDate").value || new Date().toISOString().slice(0, 10);
       let youth = scopedRecords.find((y) => y.id === selectedYouthId);
