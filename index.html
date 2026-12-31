@@ -1560,10 +1560,11 @@ if (act === "edit") {
       syncUrlWorkspace(workspaceCode);
       renderItemsTable();
       renderQuestionSheet();
-      initSync(false);
+initSync(false);
     });
+  </script>
   <script>
-(() => {
+  (() => {
   const DRIVE_SHEET_WEBAPP_URL =
     "https://script.google.com/macros/s/AKfycbzSQ5brBR-fCOrfvie95j54j_xorZmIqjEJoWciW_YxLdnOwtFM5WogN1x13ecDveD3/exec";
   const SHEET_URL_STORAGE_KEY = "uys_sheet_webapp_url";
