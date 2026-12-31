@@ -1433,7 +1433,7 @@ restoreDraftForSelection(selectedYouthId, selectedRound);
         });
       });
 
-      const shareModal = document.getElementById("shareGuideModal");
+      const shareModal = document.querySelector('.modal.open, .modal:not(.hidden), [role="dialog"]');
       const openShare = () => {
         updateShareUI();
         const cfgInput = document.getElementById("customFirebaseConfigInput");
