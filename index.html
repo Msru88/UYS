@@ -1564,7 +1564,7 @@ initSync(false);
     });
   </script>
   <script>
-  (() => {
+(() => {
   const DRIVE_SHEET_WEBAPP_URL =
     "https://script.google.com/macros/s/AKfycbzSQ5brBR-fCOrfvie95j54j_xorZmIqjEJoWciW_YxLdnOwtFM5WogN1x13ecDveD3/exec";
   const SHEET_URL_STORAGE_KEY = "uys_sheet_webapp_url";
@@ -1572,13 +1572,14 @@ initSync(false);
   const isSurveyMode = params.get("mode") === "survey";
   const rawRole = (params.get("role") || "").toLowerCase();
   const surveyRole = rawRole === "teacher" ? "teacher" : "youth";
-  const workspaceParam = (params.get("ws") || "").trim();
+  const isYouthSurvey = isSurveyMode && surveyRole === "youth";
+  const workspaceParam = (params.get("ws") || "uys-resources").trim();
 
   const ROLE_CONFIG = {
     youth: {
       badge: "청소년 설문",
       title: "위기·보호요인 자가 설문",
-      guide: "최근 느낀 상태를 솔직하게 선택해 주세요. 정답은 없습니다.",
+      guide: "최근 느낀 상태를 솔직하게 선택해 주세요. 제출 내용은 교사용 분석에 반영됩니다.",
       respondentPlaceholder: "예: 김OO 또는 101번"
     },
     teacher: {
@@ -1589,24 +1590,41 @@ initSync(false);
     }
   };
 
-  async function syncRecordToSheet(ws, record) {
-    let endpoint = DRIVE_SHEET_WEBAPP_URL;
+  const getEndpoint = () => {
     try {
-      endpoint = (localStorage.getItem(SHEET_URL_STORAGE_KEY) || "").trim() || endpoint;
-    } catch (_) {}
-    if (!endpoint || !record) return;
+      return (localStorage.getItem(SHEET_URL_STORAGE_KEY) || "").trim() || DRIVE_SHEET_WEBAPP_URL;
+    } catch (_) {
+      return DRIVE_SHEET_WEBAPP_URL;
+    }
+  };
 
+  const getYear = (r) => {
+    const raw = r?.assessDate || r?.entryDate || r?.date || r?.createdAt || r?.updatedAt || "";
+    const m = String(raw).match(/(20\d{2})/);
+    return m ? m[1] : String(new Date().getFullYear());
+  };
+
+  const getScore = (r) => {
+    const v = Number(r?.totalScore ?? r?.avgScore ?? r?.score ?? r?.mean ?? 0);
+    return Number.isFinite(v) ? v : 0;
+  };
+
+  async function syncRecordToSheet(ws, record) {
+    const endpoint = getEndpoint();
+    if (!endpoint || !record) return;
     const role = record.respondentRole || surveyRole;
     const mode = record.submissionMode || (isSurveyMode ? "survey" : "admin");
+    const year = getYear(record);
     try {
       await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
-          ws: ws || workspaceParam || record.workspaceCode || "uys-resources",
+          ws: ws || workspaceParam,
           respondentRole: role,
           submissionMode: mode,
-          record: { ...record, respondentRole: role, submissionMode: mode }
+          year,
+          record: { ...record, respondentRole: role, submissionMode: mode, year }
         })
       });
     } catch (err) {
@@ -1614,21 +1632,122 @@ initSync(false);
     }
   }
 
-  function buildRoleSurveyUrl(role) {
-    const url = new URL(window.location.href);
-    url.searchParams.set("mode", "survey");
-    url.searchParams.set("role", role === "teacher" ? "teacher" : "youth");
-    if (workspaceParam) url.searchParams.set("ws", workspaceParam);
-    return url.toString();
+  async function fetchSheetRecords() {
+    const endpoint = getEndpoint();
+    if (!endpoint) return [];
+    const url = `${endpoint}?ws=${encodeURIComponent(workspaceParam)}&action=list`;
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) return [];
+      const data = await res.json();
+      if (Array.isArray(data)) return data;
+      if (Array.isArray(data?.records)) return data.records;
+      if (Array.isArray(data?.rows)) return data.rows;
+      return [];
+    } catch (_) {
+      return [];
+    }
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function mergeRecords(localList, remoteList) {
+    const map = new Map();
+    [...(Array.isArray(remoteList) ? remoteList : []), ...(Array.isArray(localList) ? localList : [])].forEach((r, idx) => {
+      if (!r || typeof r !== "object") return;
+      const key = r.id || r.recordId || `${r.name || r.studentName || "item"}_${getYear(r)}_${r.assessDate || idx}`;
+      map.set(key, { ...r, year: getYear(r) });
+    });
+    return [...map.values()];
+  }
+
+  function renderTeacherAnalysisTables(records, selectedYear) {
+    if (isYouthSurvey) return;
+    let host = document.getElementById("uysTeacherYearlyPanel");
+    if (!host) {
+      host = document.createElement("section");
+      host.id = "uysTeacherYearlyPanel";
+      host.style.cssText = "max-width:1200px;margin:16px auto;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;";
+      document.body.appendChild(host);
+    }
+
+    const years = [...new Set(records.map(getYear))].sort().reverse();
+    const activeYear = selectedYear || host.dataset.year || "all";
+    host.dataset.year = activeYear;
+
+    const filtered = activeYear === "all" ? records : records.filter((r) => getYear(r) === activeYear);
+    const youthCount = filtered.filter((r) => (r.respondentRole || r.role) === "youth").length;
+    const teacherCount = filtered.filter((r) => (r.respondentRole || r.role) === "teacher").length;
+    const avgAll = filtered.length
+      ? (filtered.reduce((acc, r) => acc + getScore(r), 0) / filtered.length).toFixed(2)
+      : "0.00";
+
+    const yearOptions = [`<option value="all">전체 연도</option>`]
+      .concat(years.map((y) => `<option value="${y}" ${y === activeYear ? "selected" : ""}>${y}년</option>`))
+      .join("");
+
+    const individualRows = filtered.map((r) => {
+      const name = r.studentName || r.name || r.targetName || "미기재";
+      const roleLabel = (r.respondentRole || r.role) === "youth" ? "청소년 설문" : "교사/관리자";
+      const dateStr = r.assessDate || r.entryDate || r.date || "-";
+      const score = getScore(r);
+      return `<tr>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${getYear(r)}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${name}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${roleLabel}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${dateStr}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;">${score}</td>
+      </tr>`;
+    }).join("");
+
+    host.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+        <div>
+          <strong style="font-size:16px;">교사용 연도별 분석표 (개인별 · 전체)</strong>
+          <div style="font-size:12px;color:#64748b;">청소년 설문 제출 건도 함께 집계됩니다.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="uysYearlySelect" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;">${yearOptions}</select>
+          <button type="button" id="uysRefreshSheetBtn" style="padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;cursor:pointer;">시트 새로고침</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:10px;margin-bottom:14px;">
+        <div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;">전체 건수: <strong>${filtered.length}</strong></div>
+        <div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;">청소년 설문: <strong>${youthCount}</strong></div>
+        <div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;">교사/관리자: <strong>${teacherCount}</strong></div>
+        <div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;">전체 평균: <strong>${avgAll}</strong></div>
+      </div>
+      <div style="overflow:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr style="background:#f8fafc;text-align:left;">
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;">연도</th>
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;">대상자</th>
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;">구분</th>
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;">실시일</th>
+              <th style="padding:8px;border-bottom:1px solid #cbd5e1;text-align:right;">점수/평균</th>
+            </tr>
+          </thead>
+          <tbody>${individualRows || `<tr><td colspan="5" style="padding:12px;text-align:center;color:#64748b;">표시할 데이터가 없습니다.</td></tr>`}</tbody>
+        </table>
+      </div>
+    `;
+
+    host.querySelector("#uysYearlySelect")?.addEventListener("change", (e) => {
+      renderTeacherAnalysisTables(records, e.target.value);
+    });
+    host.querySelector("#uysRefreshSheetBtn")?.addEventListener("click", async () => {
+      const remote = await fetchSheetRecords();
+      const base = Array.isArray(window.allRecords) ? window.allRecords : [];
+      const merged = mergeRecords(base, remote);
+      window.allRecords = merged;
+      renderTeacherAnalysisTables(merged, host.dataset.year);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
     const style = document.createElement("style");
     style.textContent = `
-      body.uys-survey-mode nav, body.uys-survey-mode [data-open-share-modal], body.uys-survey-mode .admin-only { display: none !important; }
+      body.uys-survey-mode nav, body.uys-survey-mode [data-open-share-modal], body.uys-survey-mode .admin-only, body.uys-survey-mode #uysTeacherYearlyPanel { display: none !important; }
       #uysSurveyBanner { margin: 12px auto; max-width: 960px; padding: 14px 18px; border-radius: 12px; border: 1px solid #cbd5e1; background: #f8fafc; }
-      #uysShareRoleBar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-      #uysShareRoleBar button { padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
     `;
     document.head.appendChild(style);
 
@@ -1650,9 +1769,12 @@ initSync(false);
         if (record && typeof record === "object") {
           record.respondentRole = record.respondentRole || surveyRole;
           record.submissionMode = isSurveyMode ? "survey" : "admin";
+          record.year = getYear(record);
         }
         const res = await orig.apply(this, arguments);
         await syncRecordToSheet(record && record.workspaceCode, record);
+        const current = Array.isArray(window.allRecords) ? window.allRecords : [];
+        renderTeacherAnalysisTables(mergeRecords(current, [record]));
         return res;
       };
       wrapped.__uysPatched = true;
@@ -1663,6 +1785,14 @@ initSync(false);
     if (!tryPatch()) {
       const t = setInterval(() => { if (tryPatch()) clearInterval(t); }, 200);
       setTimeout(() => clearInterval(t), 10000);
+    }
+
+    if (!isYouthSurvey) {
+      const remote = await fetchSheetRecords();
+      const base = Array.isArray(window.allRecords) ? window.allRecords : [];
+      const merged = mergeRecords(base, remote);
+      if (merged.length) window.allRecords = merged;
+      renderTeacherAnalysisTables(merged, "all");
     }
   });
 })();
