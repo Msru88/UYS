@@ -997,6 +997,7 @@ function getRetestBadge(entryDate, assessments = {}) {
         const idx = allRecords.findIndex((r) => r.id === record.id);
         if (idx >= 0) allRecords[idx] = record; else allRecords.unshift(record);
         applyWorkspaceFilter();
+        syncRecordToSheet(record.workspaceCode, record);
       }
       return true;
     }
