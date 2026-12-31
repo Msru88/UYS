@@ -1562,6 +1562,127 @@ if (act === "edit") {
       renderQuestionSheet();
       initSync(false);
     });
-  </script>
+  <script>
+(() => {
+  const DRIVE_SHEET_WEBAPP_URL =
+    "https://script.google.com/macros/s/AKfycbzSQ5brBR-fCOrfvie95j54j_xorZmIqjEJoWciW_YxLdnOwtFM5WogN1x13ecDveD3/exec";
+  const SHEET_URL_STORAGE_KEY = "uys_sheet_webapp_url";
+  const params = new URLSearchParams(window.location.search);
+  const isSurveyMode = params.get("mode") === "survey";
+  const rawRole = (params.get("role") || "").toLowerCase();
+  const surveyRole = rawRole === "teacher" ? "teacher" : "youth";
+  const workspaceParam = (params.get("ws") || "").trim();
+
+  const ROLE_CONFIG = {
+    youth: {
+      badge: "청소년 설문",
+      title: "위기·보호요인 자가 설문",
+      guide: "최근 느낀 상태를 솔직하게 선택해 주세요. 정답은 없습니다.",
+      respondentPlaceholder: "예: 김OO 또는 101번"
+    },
+    teacher: {
+      badge: "교사용 설문",
+      title: "위기·보호요인 교사 평정",
+      guide: "대상자의 최근 행동과 관찰 내용을 기준으로 체크해 주세요.",
+      respondentPlaceholder: "예: 박OO 선생님"
+    }
+  };
+
+  async function syncRecordToSheet(ws, record) {
+    let endpoint = DRIVE_SHEET_WEBAPP_URL;
+    try {
+      endpoint = (localStorage.getItem(SHEET_URL_STORAGE_KEY) || "").trim() || endpoint;
+    } catch (_) {}
+    if (!endpoint || !record) return;
+
+    const role = record.respondentRole || surveyRole;
+    const mode = record.submissionMode || (isSurveyMode ? "survey" : "admin");
+    try {
+      await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          ws: ws || workspaceParam || record.workspaceCode || "uys-resources",
+          respondentRole: role,
+          submissionMode: mode,
+          record: { ...record, respondentRole: role, submissionMode: mode }
+        })
+      });
+    } catch (err) {
+      console.warn("스프레드시트 동기화 실패:", err);
+    }
+  }
+
+  function buildRoleSurveyUrl(role) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("mode", "survey");
+    url.searchParams.set("role", role === "teacher" ? "teacher" : "youth");
+    if (workspaceParam) url.searchParams.set("ws", workspaceParam);
+    return url.toString();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style");
+    style.textContent = `
+      body.uys-survey-mode nav, body.uys-survey-mode [data-open-share-modal], body.uys-survey-mode .admin-only { display: none !important; }
+      #uysSurveyBanner { margin: 12px auto; max-width: 960px; padding: 14px 18px; border-radius: 12px; border: 1px solid #cbd5e1; background: #f8fafc; }
+      #uysShareRoleBar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      #uysShareRoleBar button { padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+    `;
+    document.head.appendChild(style);
+
+    if (isSurveyMode) {
+      const cfg = ROLE_CONFIG[surveyRole];
+      document.body.classList.add("uys-survey-mode", `uys-role-${surveyRole}`);
+      const banner = document.createElement("div");
+      banner.id = "uysSurveyBanner";
+      banner.innerHTML = `<strong>[${cfg.badge}] ${cfg.title}</strong><div style="font-size:13px;color:#475569;margin-top:4px;">${cfg.guide}</div>`;
+      document.body.prepend(banner);
+      const input = document.getElementById("globalTeacherName");
+      if (input) input.placeholder = cfg.respondentPlaceholder;
+    }
+
+    const shareModal = document.querySelector('[id*="share"][class*="modal"], [id*="Share"]') || document.body;
+    if (!document.getElementById("uysShareRoleBar")) {
+      const bar = document.createElement("div");
+      bar.id = "uysShareRoleBar";
+      bar.innerHTML = `
+        <button type="button" id="copyYouthSurveyLinkBtn">청소년용 설문 링크 복사</button>
+        <button type="button" id="copyTeacherSurveyLinkBtn">교사용 설문 링크 복사</button>
+      `;
+      shareModal.appendChild(bar);
+      const copy = async (role, label) => {
+        const link = buildRoleSurveyUrl(role);
+        try { await navigator.clipboard.writeText(link); alert(`${label} 복사 완료:\n${link}`); }
+        catch (_) { prompt(`${label}를 복사하세요:`, link); }
+      };
+      document.getElementById("copyYouthSurveyLinkBtn")?.addEventListener("click", () => copy("youth", "청소년용 설문 링크"));
+      document.getElementById("copyTeacherSurveyLinkBtn")?.addEventListener("click", () => copy("teacher", "교사용 설문 링크"));
+    }
+
+    const tryPatch = () => {
+      if (typeof window.saveRecord !== "function" || window.saveRecord.__uysPatched) return false;
+      const orig = window.saveRecord;
+      const wrapped = async function (record) {
+        if (record && typeof record === "object") {
+          record.respondentRole = record.respondentRole || surveyRole;
+          record.submissionMode = isSurveyMode ? "survey" : "admin";
+        }
+        const res = await orig.apply(this, arguments);
+        await syncRecordToSheet(record && record.workspaceCode, record);
+        return res;
+      };
+      wrapped.__uysPatched = true;
+      window.saveRecord = wrapped;
+      return true;
+    };
+
+    if (!tryPatch()) {
+      const t = setInterval(() => { if (tryPatch()) clearInterval(t); }, 200);
+      setTimeout(() => clearInterval(t), 10000);
+    }
+  });
+})();
+</script>
 </body>
 </html>
